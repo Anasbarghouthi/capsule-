@@ -1,0 +1,4 @@
+**/__pycache__/
+*.py[cod]
+trained_model/tests/build/
+trained_model/runtime/

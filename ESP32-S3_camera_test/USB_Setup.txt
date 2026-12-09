@@ -1,0 +1,87 @@
+DFRobot DFR1154 — send color photos to a Windows laptop
+======================================================
+
+1. Connect the camera
+   Plug a USB-C data cable into the DFR1154 and connect the other end
+   to your laptop. This cable supplies power and transfers the photos.
+   Use normal room light or external white light for this test.
+
+2. Upload the Arduino sketch
+   In Arduino IDE, install "esp32 by Espressif Systems" 3.3.5 or newer
+   in Boards Manager. Open camera_usb_capture/camera_usb_capture.ino.
+
+   In Tools, select these settings:
+     Board               ESP32S3 Dev Module
+     USB CDC On Boot     Enabled or Disabled
+     USB Mode            Hardware CDC and JTAG
+     Upload Mode         UART0 / Hardware CDC
+     Flash Size          16MB (128Mb)
+     PSRAM               OPI PSRAM
+     Core Debug Level    None
+     Port                The COM port that appears when you plug it in
+
+   With Hardware CDC and JTAG selected, the sketch starts its own USB
+   serial port if USB CDC On Boot is Disabled.
+
+   Click Upload. If the camera will not enter upload mode, hold BOOT,
+   press and release RST, then release BOOT and select the new COM port.
+   After uploading, press RST if needed. Close Arduino Serial Monitor
+   and Serial Plotter before using Python so the COM port is available.
+
+3. Save the photos
+   Open PowerShell in the ESP32-S3_camera_test folder, then run:
+
+     python -m pip install -r requirements.txt
+     python .\capture_images.py --list-ports
+     python .\capture_images.py --port COM5 --count 3
+
+   Replace COM5 with your camera's port. Remove --count 3 for one photo.
+   The script saves timestamped color JPEGs in the images folder next
+   to capture_images.py. Start with one photo and open it to check it.
+   The camera sends native JPEG if the sensor supports it. Otherwise
+   it sends RGB565 color pixels and the laptop encodes them as JPEG.
+   The laptop requests each 1 KB block once it has read the previous one.
+   Upload the current sketch before using this transfer mode.
+
+   For a night-vision photo with the built-in infrared LEDs, run:
+
+     python .\capture_night_vision_images.py --port COM5
+
+   Use capture_images.py for a normal photo.
+   In automatic mode the LEDs turn on for capture and go off during transfer.
+   Night-vision files use the capture_ir_ prefix in images/.
+
+   To switch off night vision without taking a photo:
+
+     python .\disable_night_vision.py --port COM5
+
+   For manual IR control without taking a photo, run one of these:
+
+     python .\control_infrared_leds.py --port COM5 on
+     python .\control_infrared_leds.py --port COM5 off
+
+   Manual illumination stays on until you send off or reset the board.
+
+   The sketch targets 640 x 480 (VGA) with OPI PSRAM. It uses 320 x 240
+   (QVGA) if PSRAM is unavailable or initialization at VGA fails. The script
+   prints actual resolution and elapsed time for every saved image.
+   For a higher-resolution comparison, set FRAME_SIZE to FRAMESIZE_XGA (1024 x 768),
+   upload again, and check that the receiver reports the requested size.
+
+   This test uses USB only. It leaves GPIO43 and GPIO44 free for the
+   PCA9685. It does not send PWM values or require an LED driver.
+
+If you get stuck
+----------------
+No COM port     Try a data-rated cable and a different laptop USB port.
+Access denied   Close Arduino Serial Monitor and other COM port apps.
+No reply        Check USB Mode, press RST, and run --list-ports again.
+Camera error    Check that the board is the DFR1154, verify OPI PSRAM,
+                and reseat the camera ribbon only with USB unplugged.
+
+References
+DFRobot DFR1154 and camera pin settings:
+https://wiki.dfrobot.com/dfr1154/
+https://wiki.dfrobot.com/dfr1154/docs/21371
+Espressif USB settings and bootloader recovery:
+https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/cdc_dfu_flash.html

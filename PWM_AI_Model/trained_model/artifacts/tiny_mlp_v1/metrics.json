@@ -1,0 +1,102 @@
+{
+  "model": "TinyPwmMlp-25x32x16x4",
+  "parameters": 1428,
+  "float32_parameter_bytes": 5712,
+  "estimated_int8_parameter_bytes": 1428,
+  "best_validation_loss": 0.007883213460445404,
+  "epochs_completed": 134,
+  "splits": {
+    "train": {
+      "samples": 4507,
+      "pwm_mae_percent": 0.5095002055168152,
+      "pwm_rmse_percent": 1.344214677810669,
+      "pwm_max_absolute_error_percent": 17.515602111816406,
+      "pwm_within_2_percent": 0.9687153317062347,
+      "pwm_within_5_percent": 0.985134235633459,
+      "overexposure": {
+        "accuracy": 0.9984468604393166,
+        "precision": 0.9977997799779978,
+        "recall": 0.9945175438596491,
+        "f1": 0.9961559582646897,
+        "true_positive": 907,
+        "true_negative": 3593,
+        "false_positive": 2,
+        "false_negative": 5
+      },
+      "invalid_black_frame": {
+        "accuracy": 0.9993343687597072,
+        "precision": 1.0,
+        "recall": 0.9883268482490273,
+        "f1": 0.9941291585127202,
+        "true_positive": 254,
+        "true_negative": 4250,
+        "false_positive": 0,
+        "false_negative": 3
+      },
+      "confidence_mae": 0.01979387365281582
+    },
+    "val": {
+      "samples": 966,
+      "pwm_mae_percent": 0.6666294932365417,
+      "pwm_rmse_percent": 1.8774241209030151,
+      "pwm_max_absolute_error_percent": 22.564834594726562,
+      "pwm_within_2_percent": 0.94824016563147,
+      "pwm_within_5_percent": 0.974120082815735,
+      "overexposure": {
+        "accuracy": 0.9958592132505176,
+        "precision": 0.9949494949494949,
+        "recall": 0.985,
+        "f1": 0.9899497487437187,
+        "true_positive": 197,
+        "true_negative": 765,
+        "false_positive": 1,
+        "false_negative": 3
+      },
+      "invalid_black_frame": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positive": 54,
+        "true_negative": 912,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "confidence_mae": 0.020221976563334465
+    },
+    "test": {
+      "samples": 961,
+      "pwm_mae_percent": 0.6195698976516724,
+      "pwm_rmse_percent": 1.6540699005126953,
+      "pwm_max_absolute_error_percent": 16.221420288085938,
+      "pwm_within_2_percent": 0.9490114464099896,
+      "pwm_within_5_percent": 0.9760665972944849,
+      "overexposure": {
+        "accuracy": 0.9958376690946931,
+        "precision": 0.9853658536585366,
+        "recall": 0.9950738916256158,
+        "f1": 0.9901960784313727,
+        "true_positive": 202,
+        "true_negative": 755,
+        "false_positive": 3,
+        "false_negative": 1
+      },
+      "invalid_black_frame": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positive": 56,
+        "true_negative": 905,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "confidence_mae": 0.020075073465704918
+    }
+  },
+  "limitations": [
+    "Targets are synthetic labels, not hardware-calibrated measurements.",
+    "Current PWM and previous-frame state are not present in dataset v1.",
+    "The source images are conventional endoscopy, not confirmed capsule-endoscopy frames."
+  ]
+}

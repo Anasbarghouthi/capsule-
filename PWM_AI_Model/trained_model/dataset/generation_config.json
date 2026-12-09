@@ -1,0 +1,90 @@
+{
+  "dataset_version": "pwm_control_v1",
+  "seed": 20261031,
+  "source_root": "C:/Users/TUF/Desktop/Ai model for capsule endoscopy for detection cancer/PWM_AI_Model/source_images",
+  "one_variant_per_source": true,
+  "base_pwm_percent": 50.0,
+  "pwm_min_percent": 10.0,
+  "pwm_max_percent": 90.0,
+  "target_luma": 0.43,
+  "conditions": [
+    {
+      "name": "black_frame",
+      "category": "extreme_dark"
+    },
+    {
+      "name": "very_dark",
+      "category": "underexposed"
+    },
+    {
+      "name": "dark",
+      "category": "underexposed"
+    },
+    {
+      "name": "slightly_dark",
+      "category": "underexposed"
+    },
+    {
+      "name": "nominal",
+      "category": "nominal"
+    },
+    {
+      "name": "slightly_bright",
+      "category": "overexposed"
+    },
+    {
+      "name": "bright",
+      "category": "overexposed"
+    },
+    {
+      "name": "severely_overexposed",
+      "category": "overexposed"
+    },
+    {
+      "name": "low_contrast_dark",
+      "category": "underexposed_low_contrast"
+    },
+    {
+      "name": "low_contrast_bright",
+      "category": "overexposed_low_contrast"
+    },
+    {
+      "name": "defocus_blur",
+      "category": "quality_degradation"
+    },
+    {
+      "name": "motion_blur",
+      "category": "quality_degradation"
+    },
+    {
+      "name": "sensor_noise",
+      "category": "quality_degradation"
+    },
+    {
+      "name": "compression_artifacts",
+      "category": "quality_degradation"
+    },
+    {
+      "name": "uneven_dark_edges",
+      "category": "nonuniform_illumination"
+    },
+    {
+      "name": "uneven_dark_center",
+      "category": "nonuniform_illumination"
+    },
+    {
+      "name": "specular_glare",
+      "category": "localized_overexposure"
+    },
+    {
+      "name": "red_color_cast",
+      "category": "color_degradation"
+    }
+  ],
+  "resolution_tiers_long_edge_pixels": {
+    "very_low": 128,
+    "low": 224,
+    "medium": 384,
+    "high": 640
+  }
+}

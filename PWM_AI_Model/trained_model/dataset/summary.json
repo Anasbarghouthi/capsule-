@@ -1,0 +1,69 @@
+{
+  "total_generated": 6434,
+  "skipped_unreadable": 0,
+  "split_counts": {
+    "test": 961,
+    "train": 4507,
+    "val": 966
+  },
+  "condition_counts": {
+    "black_frame": 359,
+    "bright": 359,
+    "compression_artifacts": 356,
+    "dark": 359,
+    "defocus_blur": 357,
+    "low_contrast_bright": 357,
+    "low_contrast_dark": 357,
+    "motion_blur": 357,
+    "nominal": 359,
+    "red_color_cast": 356,
+    "sensor_noise": 356,
+    "severely_overexposed": 357,
+    "slightly_bright": 359,
+    "slightly_dark": 359,
+    "specular_glare": 356,
+    "uneven_dark_center": 356,
+    "uneven_dark_edges": 356,
+    "very_dark": 359
+  },
+  "resolution_counts": {
+    "high": 1607,
+    "low": 1609,
+    "medium": 1608,
+    "very_low": 1610
+  },
+  "pwm_action_counts": {
+    "decrease": 2052,
+    "hold": 644,
+    "increase": 3738
+  },
+  "overexposure_guard_counts": {
+    "black_frame_power_cap": 367,
+    "highlight_protection": 637,
+    "none": 4752,
+    "strong_highlight_clipping": 678
+  },
+  "metrics": {
+    "clearness_score_percent": {
+      "minimum": 9.105,
+      "mean": 62.722018,
+      "maximum": 97.419
+    },
+    "target_pwm_percent": {
+      "minimum": 10.0,
+      "mean": 55.635635,
+      "maximum": 89.382
+    },
+    "mean_luma": {
+      "minimum": 0.001939,
+      "mean": 0.35056,
+      "maximum": 0.941335
+    },
+    "label_confidence": {
+      "minimum": 0.067257,
+      "mean": 0.724824,
+      "maximum": 0.994125
+    }
+  },
+  "skipped_files": []
+}

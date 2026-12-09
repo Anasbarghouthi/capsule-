@@ -1,0 +1,14 @@
+source_filename,category,original_dataset_path,mean_brightness,dark_percentage,bright_percentage,region_spread
+01_darkest_overall_polypdb_Simula_WLI_4db4bbec-ac89-4778-a498-77adb3ee2642.jpg,darkest_overall,full_project\datasets\polyp_v3\images\test\polypdb_Simula_WLI_4db4bbec-ac89-4778-a498-77adb3ee2642.jpg,25.73,84.63,0.39,57.52
+02_brightest_overall_negative_01488_a4a139fd-37d0-4ec2-bd9f-cb3bef76e287.jpg,brightest_overall,full_project\datasets\polyp_v3\images\test\negative_01488_a4a139fd-37d0-4ec2-bd9f-cb3bef76e287.jpg,171.16,0.48,0.58,81.66
+03_most_dark_pixels_polypdb_Simula_WLI_41666c0f-1549-43b5-81d8-847d6c2b012b.jpg,most_dark_pixels,full_project\datasets\polyp_v3\images\test\polypdb_Simula_WLI_41666c0f-1549-43b5-81d8-847d6c2b012b.jpg,28.01,81.36,0.37,53.06
+04_most_bright_pixels_polypdb_BKAI_WLI_HMUH_06_200731_200728_BN081_002.jpg,most_bright_pixels,full_project\datasets\polyp_v3\images\test\polypdb_BKAI_WLI_HMUH_06_200731_200728_BN081_002.jpg,132.00,20.01,17.82,162.16
+05_highest_region_contrast_base_train_d1c6639b-8906-47a6-bb5c-ba70d2d3c651.jpg,highest_region_contrast,full_project\datasets\polyp_v3\images\test\base_train_d1c6639b-8906-47a6-bb5c-ba70d2d3c651.jpg,110.43,18.26,9.07,228.13
+06_bright_center_polypdb_Simula_WLI_664ae3ba-9eed-4047-9ec7-6d3a04143850.jpg,bright_center,full_project\datasets\polyp_v3\images\test\polypdb_Simula_WLI_664ae3ba-9eed-4047-9ec7-6d3a04143850.jpg,69.87,48.71,0.88,160.87
+07_dark_center_polypdb_BKAI_WLI_HMUH_06_200731_200727_BN067_001.jpg,dark_center,full_project\datasets\polyp_v3\images\test\polypdb_BKAI_WLI_HMUH_06_200731_200727_BN067_001.jpg,106.75,25.48,14.03,167.92
+08_bright_left_dark_right_polypdb_BKAI_WLI_HMUH_09_200908_200827_BN032_010.jpg,bright_left_dark_right,full_project\datasets\polyp_v3\images\test\polypdb_BKAI_WLI_HMUH_09_200908_200827_BN032_010.jpg,92.05,33.23,1.85,167.05
+09_dark_left_bright_right_polypdb_Simula_WLI_1b6c1916-0415-4a4d-a80c-45f68bc68a9a.jpg,dark_left_bright_right,full_project\datasets\polyp_v3\images\test\polypdb_Simula_WLI_1b6c1916-0415-4a4d-a80c-45f68bc68a9a.jpg,76.98,52.25,3.33,166.22
+10_bright_top_dark_bottom_base_train_cju7787c5yy3l080159mwqsnj.jpg,bright_top_dark_bottom,full_project\datasets\polyp_v3\images\test\base_train_cju7787c5yy3l080159mwqsnj.jpg,93.80,30.40,0.38,173.63
+11_dark_top_bright_bottom_base_train_6af2a99d-9cde-4b2e-9ee8-d7982930091e.jpg,dark_top_bright_bottom,full_project\datasets\polyp_v3\images\test\base_train_6af2a99d-9cde-4b2e-9ee8-d7982930091e.jpg,90.47,39.13,0.70,182.14
+12_mixed_dark_and_bright_polypdb_Simula_WLI_ee2d6d4d-92e6-4e8d-91c5-b6be613e91d8.jpg,mixed_dark_and_bright,full_project\datasets\polyp_v3\images\test\polypdb_Simula_WLI_ee2d6d4d-92e6-4e8d-91c5-b6be613e91d8.jpg,78.15,54.58,8.92,172.09
+13_balanced_mid_brightness_polypdb_BKAI_WLI_HMUH_09_200908_200828_BN041_001.jpg,balanced_mid_brightness,full_project\datasets\polyp_v3\images\test\polypdb_BKAI_WLI_HMUH_09_200908_200828_BN041_001.jpg,128.14,17.91,6.50,165.44
