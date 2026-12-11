@@ -24,6 +24,7 @@ hardware experiments are research prototypes, not clinical tools.
 | Process images and predict PWM without AI | `PWM without AI/Image_Processing/` |
 | Find the 3D-printed track | `3D_printing/scaled_prototype_v4/` and `3D_printing/README.md` |
 | Find the illumination test video | `Data/Videos/Tests/GI illumination and motion trials.mp4` |
+| Find standalone reports and documents | `Doc/` |
 | Find older datasets, models, or scripts | `old_data_trash/` and `Data/images/project_files/old_data_trash/` |
 
 ## Project map
@@ -35,6 +36,7 @@ Graduait Project/
 │   ├── data_paths.json               Location of the sibling Data folder
 │   ├── project_data_paths.py         Shared Python path helper
 │   ├── DATA_LOCATIONS.md             Detailed data layout and migration notes
+│   ├── Doc/                          Standalone PDF reports, source files and guides
 │   ├── full_project/                 Detector, training scripts and web app
 │   │   ├── scripts/                  Dataset checks, training and evaluation
 │   │   ├── web_interface/            Browser interface
@@ -83,6 +85,19 @@ exposure changes, and motion tests. Use
 video was also appended to local CapCut project `1211`. If the Data folder
 moves again, update `data_paths.json`, close CapCut, and run
 `python repair_capcut_paths.py` to relink that project.
+
+## Reports and documents
+
+Standalone reports and their editable source files are in `Doc/`:
+
+- [AI and mathematical brightness report](Doc/AI_vs_Mathematical_Brightness_Report.pdf)
+- [HUSKYLENS K210 report](Doc/HUSKYLENS_K210_Simple_Report.pdf)
+- [HUSKYLENS, K210, and ADALM-PLUTO system guide](Doc/HUSKYLENS_K210_ADALM_PLUTO_System_Guide.html)
+- [K210 and ADALM-PLUTO integration guide](Doc/K210_ADALM_PLUTO_Integration_Guide.html)
+- [Data folder link](Doc/Data_link.txt)
+
+Python bytecode caches are generated automatically and excluded from new Git
+commits. The Python virtual environment is managed separately.
 
 ## Common commands
 
