@@ -1,0 +1,40 @@
+GI ILLUMINATION AND MOTION TRIALS
+
+Times below are relative to the start of the trials MP4. Original CapCut timeline length before append: 06:13.
+Each trial is 12 seconds. Reference trials are clean throughout. Other trials start with 2 s clean,
+use the next 8 s for the challenge and end with 2 s clean recovery. Compare with the matching A/B/C reference.
+A, B, C use 12-second excerpts from the three source videos, starting at source times 00:02, 00:12 and 00:08.
+Grid positions follow the default 2 x 4 camera grid in image coordinates, read left to right.
+Speed trials: 0-2 s normal; 2-6 s at 0.5x; 6-8 s at 2x; 8-12 s normal (clean speed trial has 4 s recovery).
+Freeze trial: hold the frame at 2 s until 10 s, then resume at 10 s. The display still sends valid frames.
+The rendered trials contain no sound or added on-screen labels. Pixel values describe display stimuli, not calibrated tissue reflectance.
+
+MP4 start-end   Project start   Source   Trial
+00:00-00:12       06:13           A       Clean reference A (1x)
+00:12-00:24       06:25           B       Clean reference B (1x)
+00:24-00:36       06:37           C       Clean reference C (1x)
+00:36-00:48       06:49           A       Shadow patch, top row, column 1 (LED 1)
+00:48-01:00       07:01           A       Shadow patch, top row, column 2 (LED 2)
+01:00-01:12       07:13           A       Shadow patch, top row, column 3 (LED 3)
+01:12-01:24       07:25           A       Shadow patch, top row, column 4 (LED 4)
+01:24-01:36       07:37           A       Shadow patch, bottom row, column 1 (LED 5)
+01:36-01:48       07:49           A       Shadow patch, bottom row, column 2 (LED 6)
+01:48-02:00       08:01           A       Shadow patch, bottom row, column 3 (LED 7)
+02:00-02:12       08:13           A       Shadow patch, bottom row, column 4 (LED 8)
+02:12-02:24       08:25           A       White patch, top row, column 1 (LED 1)
+02:24-02:36       08:37           A       White patch, top row, column 2 (LED 2)
+02:36-02:48       08:49           A       White patch, top row, column 3 (LED 3)
+02:48-03:00       09:01           A       White patch, top row, column 4 (LED 4)
+03:00-03:12       09:13           A       White patch, bottom row, column 1 (LED 5)
+03:12-03:24       09:25           A       White patch, bottom row, column 2 (LED 6)
+03:24-03:36       09:37           A       White patch, bottom row, column 3 (LED 7)
+03:36-03:48       09:49           A       White patch, bottom row, column 4 (LED 8)
+03:48-04:00       10:01           B       Moving white glare, sweeps across upper and lower regions
+04:00-04:12       10:13           B       Simultaneous left shadow and right glare
+04:12-04:24       10:25           B       Gradual field dimming, then return to baseline
+04:24-04:36       10:37           B       Abrupt field overexposure and recovery
+04:36-04:48       10:49           C       Abrupt field underexposure and recovery
+04:48-05:00       11:01           C       Speed changes on clean footage
+05:00-05:12       11:13           C       Directional motion blur
+05:12-05:24       11:25           C       Frozen frame followed by catch-up to current source time
+05:24-05:36       11:37           C       Speed changes plus moving shadow and bright glare

@@ -2,7 +2,11 @@ import bpy
 import bmesh
 import math
 import os
+import sys
+from pathlib import Path
 from mathutils import Vector
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_data_paths import image_path
 
 
 # -----------------------------------------------------------------------------
@@ -30,6 +34,8 @@ LOWER_POLYPS = [
 ]
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
+IMAGE_DIR = image_path("3D_printing")
+IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def clear_scene():
@@ -291,7 +297,7 @@ def add_render_setup(lower, upper):
     camera.data.lens = 52
 
     # Render an assembled reference image.
-    scene.render.filepath = os.path.join(OUTPUT_DIR, "colon_track_assembled.png")
+    scene.render.filepath = str(IMAGE_DIR / "colon_track_assembled.png")
     bpy.ops.render.render(write_still=True)
 
     # Render an exploded view so the inner polyps are easy to inspect.
@@ -300,7 +306,7 @@ def add_render_setup(lower, upper):
     target = Vector((0.0, 38.0, 8.0))
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.lens = 48
-    scene.render.filepath = os.path.join(OUTPUT_DIR, "colon_track_exploded.png")
+    scene.render.filepath = str(IMAGE_DIR / "colon_track_exploded.png")
     bpy.ops.render.render(write_still=True)
     upper.location.y -= 88.0
     upper.location.z -= 48.0

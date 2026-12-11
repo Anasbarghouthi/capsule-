@@ -14,6 +14,8 @@ from PIL import Image, ImageTk
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import image_path
 
 from pwm_ai.inference import PwmPredictor  # noqa: E402
 from scripts.manual_test_runner import evaluate_case  # noqa: E402
@@ -22,7 +24,7 @@ from scripts.manual_test_runner import evaluate_case  # noqa: E402
 class ManualTestApp:
     def __init__(self, window: tk.Tk) -> None:
         self.window = window
-        self.test_root = PROJECT_ROOT / "manual_test"
+        self.test_root = image_path("PWM_AI_Model/trained_model/manual_test")
         with (self.test_root / "cases.csv").open(encoding="utf-8", newline="") as handle:
             self.cases = list(csv.DictReader(handle))
         self.predictor = PwmPredictor(PROJECT_ROOT / "artifacts" / "tiny_mlp_v1")

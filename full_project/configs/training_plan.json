@@ -1,0 +1,26 @@
+{
+  "status": "completed_and_evaluated",
+  "training_authorized": true,
+  "dataset": "datasets/polyp_v3/data.yaml",
+  "provisional_target": "polyp",
+  "intended_modality": "capsule_endoscopy",
+  "available_modality": "conventional_endoscopy",
+  "model": "YOLO26s object detection",
+  "initial_weights": "yolo26s.pt",
+  "epochs": 100,
+  "image_size": 640,
+  "batch_size": 8,
+  "seed": 42,
+  "selection_split": "val",
+  "final_evaluation_split": "test",
+  "patient_independence_verified": false,
+  "completed_epochs": 100,
+  "selected_weights": "runs/training/polyp_yolo26s_v1/weights/best.pt",
+  "test_evaluation": "runs/yolo_eval/polyp_yolo26s_v1_test/evaluation_summary.json",
+  "notes": [
+    "User authorized training on 2026-09-26 after dataset integrity verification.",
+    "This is exploratory conventional-endoscopy polyp detection training.",
+    "Prepared local splits are provisional; no capsule-readiness claim.",
+    "Do not use the reshuffled test set as an unseen benchmark for the old models."
+  ]
+}

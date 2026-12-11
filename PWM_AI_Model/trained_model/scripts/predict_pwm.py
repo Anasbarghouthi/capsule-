@@ -13,6 +13,8 @@ import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import resolve_image_input
 
 from pwm_ai.features import FEATURE_NAMES, extract_features, read_image  # noqa: E402
 from pwm_ai.model import decode_outputs  # noqa: E402
@@ -45,5 +47,5 @@ if __name__ == "__main__":
     parser.add_argument("image", type=Path)
     parser.add_argument("--artifacts", type=Path, default=PROJECT_ROOT / "artifacts" / "tiny_mlp_v1")
     arguments = parser.parse_args()
-    main(arguments.image.resolve(), arguments.artifacts.resolve())
+    main(resolve_image_input(arguments.image), arguments.artifacts.resolve())
 

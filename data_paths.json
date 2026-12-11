@@ -1,0 +1,7 @@
+{
+  "data_root": "../Data",
+  "images": "images",
+  "videos": "Videos",
+  "source_videos": "Videos/SubVideos",
+  "experiment_videos": "Videos/Tests"
+}

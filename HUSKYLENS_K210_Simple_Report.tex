@@ -1,0 +1,775 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{darkblue}{RGB}{21,67,96}
+\definecolor{lightblue}{RGB}{232,244,252}
+\definecolor{lightred}{RGB}{255,238,238}
+\definecolor{lightgreen}{RGB}{235,248,239}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=darkblue,
+  urlcolor=darkblue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt}
+\renewcommand{\arraystretch}{1.25}
+
+\title{Candidate Evaluation of HUSKYLENS K210\\
+for Camera, LED PWM and ADALM-PLUTO}
+\author{Graduation Project Report}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Project Idea}
+
+The system takes an image from a camera. The AI model checks the bright and dark
+parts of the image. It then changes the light level of four to eight LEDs by using
+PWM signals. The goal is to produce a clear image with good lighting.
+
+The computer can show the image regions and explain how the model works. The small
+processor only needs to run the useful part of the model and control the lighting.
+
+\textbf{HUSKYLENS K210 is only a candidate in this report.} It has not been
+selected as the final processor. The purpose of this report is to check what it
+can do, what it cannot do and what extra parts are needed.
+
+\section{Questions Answered in This Report}
+
+This report answers the following project questions:
+
+\begin{itemize}
+  \item Can HUSKYLENS run the brightness and darkness model?
+  \item Can it produce four to eight PWM signals for the illumination LEDs?
+  \item Can we change camera resolution, frame rate, exposure and gain?
+  \item Can it send camera images to ADALM-PLUTO?
+  \item Which communication methods are available?
+  \item Can it read temperature and other sensors?
+  \item Can we connect an external camera or another microcontroller?
+  \item How should HUSKYLENS and the complete system be powered?
+  \item Which extra components are needed to fill the missing functions?
+  \item Is HUSKYLENS a good final choice for this project?
+\end{itemize}
+
+\section{The Candidate Device}
+
+The selected product is the \textbf{Gravity HUSKYLENS SEN0305}. It contains a
+Kendryte K210 processor and a small camera. It also has a screen and two small
+front lights.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Part & Information \\
+\midrule
+Processor & Kendryte K210, dual-core 64-bit RISC-V, about 400 MHz \\
+Camera sensor & OV2640 or GC0328, depending on the board version \\
+Screen & 2-inch IPS screen, 320 by 240 pixels \\
+Power input & 3.3 V to 5 V \\
+Communication & UART or I2C through the 4-pin connector \\
+USB port & Power and firmware update only \\
+Board size & About 52 mm by 44.5 mm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Built-in AI, Camera Data and Program Upload}
+
+\subsection{What the 20 built-in objects mean}
+
+The original HUSKYLENS object-recognition mode contains a model for 20 common
+object categories:
+
+\begin{quote}
+airplane, bicycle, bird, boat, bottle, bus, car, cat, chair, cow, dining table,
+dog, horse, motorbike, person, potted plant, sheep, sofa, train and television.
+\end{quote}
+
+This is only one HUSKYLENS mode. The device also includes fixed functions for
+face recognition, object tracking, line tracking, colour recognition, tag
+recognition and object classification.
+
+The learning button can teach or mark examples inside the supported HUSKYLENS
+algorithms. This is not the same as uploading any new neural-network architecture
+or a TensorFlow/PyTorch brightness model. The 20-object model also does not detect
+cancer or image brightness regions for this project.
+
+\subsection{Can the camera be configured?}
+
+The standard firmware allows the user to select an algorithm and change some
+settings for that algorithm. General settings also control the communication
+protocol, screen brightness and two front fill lights.
+
+However, the published UART/I2C protocol does not provide general commands for:
+
+\begin{itemize}
+  \item Selecting an arbitrary camera resolution.
+  \item Setting a required frame rate.
+  \item Setting exposure time, analogue gain or white balance.
+  \item Starting a continuous raw-image stream.
+\end{itemize}
+
+Therefore, the normal Arduino or ESP32 controller cannot fully configure the
+camera. These controls may be possible only after replacing the K210 firmware and
+writing the correct driver for the exact OV2640 or GC0328 board version.
+
+\subsection{Can images be read as data?}
+
+HUSKYLENS shows the live camera image on its own screen, but the normal UART/I2C
+interface returns recognition information rather than image pixels. The returned
+information includes values such as object ID, centre position, width and height.
+
+The protocol includes commands to save a camera photo or screen image to the
+HUSKYLENS SD card. It does not include a command that sends the saved JPEG or raw
+pixel array through UART or I2C. The USB connection is also not documented as a
+USB webcam or continuous image-streaming interface.
+
+This means the standard product cannot provide the image frames required by the
+regional brightness model or the ADALM-PLUTO image transmitter. Custom firmware
+would be required to capture, compress and transmit the image bytes.
+
+\subsection{Can any Arduino or ESP32 program be uploaded to it?}
+
+\textbf{No, not in the normal supported workflow.} An Arduino or ESP32 program is
+uploaded to the external Arduino or ESP32 board. That board then communicates
+with HUSKYLENS through UART or I2C and reads its detection results.
+
+The HUSKYLENS USB connection can install official HUSKYLENS firmware packages.
+This is firmware updating, not normal Arduino-sketch programming. The official
+uploader repository contains packaged firmware and a flashing tool, but it does
+not provide a complete Arduino-style HUSKYLENS application-development system.
+
+Because the internal chip is a K210, custom firmware is technically possible.
+However, the program must be built for the K210 and must contain the correct board,
+camera, screen, SD-card and button drivers. A normal ESP32 or Arduino sketch cannot
+be uploaded directly. Replacing the official firmware may also remove the built-in
+models and can make the board difficult to recover.
+
+If easy custom K210 programming is important, a documented K210 development board
+with exposed GPIO and camera connections is a better research platform than this
+HUSKYLENS product.
+
+\section{Quick Evaluation Result}
+
+\colorbox{lightred}{\parbox{0.94\textwidth}{
+\textbf{HUSKYLENS is not the same as a normal K210 development board.}
+The K210 chip is powerful, but HUSKYLENS only gives the user UART and I2C.
+It does not give direct access to four to eight PWM pins, camera data pins,
+SPI, ADC or general GPIO pins.
+}}
+
+The standard HUSKYLENS firmware supports built-in functions such as face
+recognition, object tracking, object recognition, line tracking, colour
+recognition and tag recognition. It does not provide an official method for
+uploading our own regional brightness-to-PWM model.
+
+For this project, there are two choices:
+
+\begin{enumerate}
+  \item Keep the standard HUSKYLENS firmware. This is easy, but it cannot run the
+  complete custom model or send raw camera images.
+  \item Replace the firmware with custom K210 firmware. This may run the model,
+  but it is difficult because the full board pin map and original source code are
+  not officially provided.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4.1cm}p{2.5cm}X}
+\toprule
+Project requirement & Result & Explanation \\
+\midrule
+Small brightness model & Partial & K210 has enough power, but the normal
+HUSKYLENS firmware does not accept this custom model. \\
+Camera capture & Yes & The board has a camera and can process images internally. \\
+Four to eight PWM outputs & No & The public connector only gives UART or I2C. \\
+Change camera settings & Limited & The published commands do not give full
+resolution, frame-rate, exposure or gain control. \\
+Send raw images & No & The official protocol returns recognition results. A photo
+command saves a picture to the SD card instead of sending its pixels. \\
+Direct PlutoSDR connection & No & HUSKYLENS is not a USB host and does not run
+libiio. \\
+Read extra sensors & Partial & A second microcontroller can read the sensors and
+exchange values with HUSKYLENS. \\
+Small enough for a capsule & No & The complete HUSKYLENS board is about 52 mm by
+44.5 mm. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Short decision:} HUSKYLENS is useful for a laboratory demonstration of
+camera AI. It is not a strong final choice when the project needs a custom model,
+raw image transmission, eight PWM channels and a very small physical size.
+
+\section{Running the Brightness Model}
+
+The K210 processor has enough computing power for a small model that checks the
+brightness of image regions. A simple process is:
+
+\begin{enumerate}
+  \item Take a small image from the camera.
+  \item Convert the image to grey values or calculate brightness directly.
+  \item Divide the image into four to eight regions.
+  \item Find the average brightness of every region.
+  \item Run the small AI model or control equation.
+  \item Produce four to eight requested LED duty-cycle values.
+  \item Send these values to another microcontroller by UART.
+\end{enumerate}
+
+This process requires custom firmware on HUSKYLENS. It is not available through
+the normal HUSKYLENS commands.
+
+The first prototype may not need a neural network. Average brightness, thresholds
+and a small control equation can be tested first. If this simple method gives good
+results, it will need less memory, less power and a cheaper processor. The trained
+AI model can be added later if it gives a clear improvement.
+
+\section{Controlling Four to Eight LEDs}
+
+The HUSKYLENS connector cannot directly provide four to eight PWM outputs.
+Therefore, a second microcontroller is recommended.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm}p{3.2cm}X}
+\toprule
+Controller & PWM ability & Use in the project \\
+\midrule
+ESP32-S3 & Eight or more channels & Easy choice for a first prototype \\
+STM32U5 or STM32H7 & Many accurate timer channels & Good for stable control and safety \\
+PWM driver IC & Depends on the selected IC & Useful when many output channels are needed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The PWM signal must not power an LED directly. Each LED needs a suitable
+constant-current driver or MOSFET stage. The driver should include current,
+temperature and maximum duty-cycle protection.
+
+\section{Camera Control}
+
+With the standard HUSKYLENS firmware, the external controller cannot freely
+change the camera resolution, frame rate, exposure or gain. These controls are
+not included in the published UART/I2C commands.
+
+With custom firmware, it may be possible to change these settings by writing to
+the camera sensor registers. The exact method depends on whether the board uses
+the OV2640 or GC0328 sensor.
+
+For stable LED control, fixed exposure and fixed gain are recommended. If camera
+auto-exposure and LED PWM change at the same time, the two control loops may fight
+each other and cause unstable brightness.
+
+\section{Using an External Camera}
+
+An external camera cannot be connected to the public 4-pin HUSKYLENS connector.
+That connector carries only power and UART or I2C.
+
+Replacing or extending the built-in camera may be possible as a hardware research
+task, but it is not officially supported. The camera type, connector pinout,
+voltage and signal length must be checked first. A long camera cable may also
+cause noise and unstable images.
+
+\section{Connection to ADALM-PLUTO}
+
+HUSKYLENS cannot be connected directly to ADALM-PLUTO by USB. The HUSKYLENS USB
+port is not a USB host. It is mainly used for power and firmware updates.
+
+A Raspberry Pi, Compute Module or computer should be placed between HUSKYLENS and
+ADALM-PLUTO. The Linux device provides USB host control and can use libiio or GNU
+Radio to control PlutoSDR.
+
+\begin{center}
+\fcolorbox{darkblue}{lightblue}{\parbox{0.92\textwidth}{
+\centering
+HUSKYLENS with custom K210 firmware
+$\longrightarrow$ UART
+$\longrightarrow$ Linux computer
+$\longrightarrow$ USB
+$\longrightarrow$ ADALM-PLUTO transmitter
+$\longrightarrow$ RF link
+$\longrightarrow$ ADALM-PLUTO receiver
+}}
+\end{center}
+
+To send images, custom K210 firmware must first read and compress the camera
+image. It can then send small image packets through UART to the Linux computer.
+The computer sends the data to PlutoSDR.
+
+At 1 Mbit/s UART, only small compressed images at a low frame rate are practical.
+For example, a 20 kB image at 2 frames per second needs about 0.4 Mbit/s before
+adding packet headers and safety margin.
+
+\section{Can a Chip Convert UART to USB Without a Computer?}
+
+\textbf{Yes for normal USB serial, but not for directly controlling
+ADALM-PLUTO.} It is important to understand the USB direction.
+
+Chips such as CP2102, CH340 and FT232 convert UART into a \textbf{USB device}.
+They still need a USB host on the other side. They can make K210 data appear as a
+serial port on a computer, but they cannot control ADALM-PLUTO.
+
+ADALM-PLUTO also normally behaves as a USB device. Connecting a USB serial bridge
+device directly to Pluto creates a device-to-device connection. There is no USB
+host to enumerate the devices, supply the correct commands or run libiio.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm}p{2.3cm}X}
+\toprule
+Option & Direct Pluto link? & Explanation \\
+\midrule
+CP2102, CH340 or FT232 & No & UART-to-USB device bridge only. A USB host is still
+required. \\
+MAX3421E & Not by itself & This is a USB host-controller chip, but it still needs a
+microcontroller and a complete Pluto USB, network and libiio software driver. It is
+only USB full-speed, so it is not a good image-streaming solution. \\
+ESP32-S3 USB host & Technically possible but difficult & ESP32-S3 has USB-OTG host
+hardware. However, Pluto is a complex composite device with libiio, USB networking,
+serial and storage functions. A custom Pluto driver would be required. \\
+STM32 with USB host & Technically possible but difficult & The MCU must implement
+the needed Pluto USB class, network and IIO protocols. This is a large firmware
+project. \\
+Raspberry Pi Zero 2 W or Compute Module & Yes; recommended & It is a small embedded
+Linux host. It can receive UART, run libiio and control Pluto without a desktop or
+laptop computer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Recommended solution without an external PC:}
+
+\begin{center}
+\fcolorbox{darkblue}{lightblue}{\parbox{0.92\textwidth}{
+\centering
+K210 UART
+$\longrightarrow$ Raspberry Pi Zero 2 W or Compute Module
+$\longrightarrow$ USB
+$\longrightarrow$ ADALM-PLUTO
+}}
+\end{center}
+
+The Raspberry Pi is technically a small computer, but it is an embedded part of
+the device and does not need a separate laptop during operation. This is much
+easier and safer than writing a complete Pluto USB driver for an ESP32-S3 or STM32.
+
+An advanced alternative is to modify Pluto firmware and use interfaces inside the
+Pluto board. This requires hardware modification, Pluto Linux development and
+careful checking of the Pluto hardware revision. It is not recommended for the
+first prototype.
+
+\section{Available Communication Methods}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3cm}X}
+\toprule
+Method & Description \\
+\midrule
+UART & Available on the 4-pin connector. The settings include 9600, 115200 and
+1,000,000 bit/s. \\
+I2C & Available on the same 4-pin connector. The normal HUSKYLENS address is 0x32. \\
+USB & Used for power and firmware update. It is not a USB host port. \\
+Not exposed & General PWM, ADC, SPI, CAN, Wi-Fi, Bluetooth and Ethernet are not
+provided by this product. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sensors and Temperature Protection}
+
+A companion ESP32-S3 or STM32 can read extra sensors. Useful sensors include:
+
+\begin{itemize}
+  \item Temperature sensor near the HUSKYLENS board.
+  \item Temperature sensor near the LED drivers.
+  \item Battery-voltage sensor.
+  \item LED-current sensor.
+  \item Optional motion or orientation sensor.
+\end{itemize}
+
+When the temperature rises, the companion controller can reduce LED duty cycle,
+reduce the requested image rate, or stop image transmission. At a dangerous
+temperature, it should turn off the LEDs without waiting for a command from the
+K210.
+
+\section{Connecting Another Microcontroller}
+
+\colorbox{lightgreen}{\parbox{0.94\textwidth}{
+\textbf{Yes. A second microcontroller can provide the functions that HUSKYLENS
+does not provide.} For example, an ESP32-S3 can receive the requested light
+levels from the K210 and generate eight PWM signals for the LED system.
+}}
+
+HUSKYLENS can communicate with another microcontroller by UART or I2C. For this
+project, UART is the simpler choice because it is a direct point-to-point link and
+can use a higher data rate.
+
+\subsection{Recommended division of the work}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.7cm}X}
+\toprule
+Device & Main work \\
+\midrule
+HUSKYLENS K210 & Take the image, calculate the brightness of the image regions,
+run the small model and send four to eight requested light values. This needs
+custom K210 firmware. \\
+ESP32-S3 or STM32 & Generate four to eight PWM outputs, read temperature and
+current sensors, check limits, control LED drivers and turn the LEDs off when a
+fault occurs. \\
+Raspberry Pi or computer & Receive selected compressed images, control
+ADALM-PLUTO through USB and run libiio, GNU Radio or the transmission program. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+This arrangement is useful because the K210 handles the camera work while the
+second microcontroller handles real-time control and safety.
+
+\subsection{Simple UART connection}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4cm}X}
+\toprule
+HUSKYLENS connection & Companion-controller connection \\
+\midrule
+TX & Connect to the controller RX pin. \\
+RX & Connect to the controller TX pin. \\
+GND & Connect to controller ground. A common ground is required. \\
+VCC & Use a stable supply. If the boards have separate supplies, do not join two
+power outputs together. Join only their grounds and communication signals. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The voltage level must be checked before connection. Use a logic-level converter
+if the two boards do not use compatible UART voltage levels.
+
+For I2C, connect SDA to SDA, SCL to SCL and ground to ground. Correct pull-up
+resistors and compatible logic voltage are required.
+
+\subsection{Information sent between the processors}
+
+A useful custom message can contain:
+
+\begin{itemize}
+  \item Frame number.
+  \item Eight requested PWM duty cycles.
+  \item Image quality or brightness value.
+  \item Temperature value.
+  \item Error flags.
+  \item Checksum or CRC for error detection.
+\end{itemize}
+
+The second controller should check all values before applying them to the LEDs.
+If communication stops, it should move the lights to a safe state.
+
+\subsection{Important firmware limitation}
+
+With the standard HUSKYLENS firmware, the second processor can read only the
+published HUSKYLENS results, such as detected blocks, coordinates and IDs. It
+cannot receive raw image pixels or the output of a custom brightness model because
+that model does not exist in the standard firmware.
+
+To send eight brightness-model outputs, custom firmware must run on the K210 and
+send a custom UART packet. If custom HUSKYLENS firmware is not possible, the other
+processor must use its own camera and run the brightness model itself. In that
+case, HUSKYLENS may not be needed in the final design.
+
+\section{Powering the System}
+
+HUSKYLENS can use a regulated 5 V supply. Its normal current is about 230 mA at
+5 V, but a supply rated for at least 0.5 A should be used. A 1 A supply gives more
+margin during testing.
+
+The complete system should use separate power branches:
+
+\begin{itemize}
+  \item A clean 5 V branch for HUSKYLENS.
+  \item A regulated branch for the companion microcontroller.
+  \item A separate high-current branch for the LED drivers.
+  \item A clean 5 V USB supply for ADALM-PLUTO.
+\end{itemize}
+
+All controllers must share a correct ground reference. Good filtering and star
+grounding help stop LED PWM noise from entering the camera image or RF circuit.
+
+\section{Extra Components Needed to Fill the Gaps}
+
+HUSKYLENS alone cannot complete the full project. The following parts fill its
+missing functions.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm}p{4.1cm}X}
+\toprule
+Missing function & Suggested component & Purpose \\
+\midrule
+Eight PWM outputs & ESP32-S3 development board & It provides eight LEDC PWM
+channels, reads sensors and checks safety limits. An STM32 board is another good
+choice. \\
+LED power stage & Eight constant-current LED channels & The PWM pins only give
+control signals. Use a constant-current LED driver or eight current-regulated
+MOSFET stages to power the LEDs safely. \\
+Many PWM channels & TLC5947-type constant-current driver, or PCA9685 plus separate
+power stages & This can reduce the number of MCU timer pins. PCA9685 generates PWM
+but does not power the LEDs directly. \\
+Temperature protection & TMP117, TMP102 or similar temperature sensor & Measure
+temperature near the processor and near the LEDs. \\
+Current measurement & INA219, INA226 or another current monitor & Detect an LED
+fault, high current or battery problem. \\
+Stable power & 5 V regulator and separate LED regulator & Stop LED-current changes
+from resetting the camera or adding noise to the image. \\
+Pluto USB host & Raspberry Pi 4/5, Compute Module or a computer & Runs libiio or
+GNU Radio and controls ADALM-PLUTO through USB. \\
+Serial connection & Direct 3.3 V UART or a USB-to-UART adapter & Moves model
+results and low-rate image packets. Confirm voltage levels before connection. \\
+RF test connection & Correct antennas, or SMA cable with attenuation & Allows a
+safe first radio test between two PlutoSDR units. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Minimum practical prototype parts:}
+
+\begin{itemize}
+  \item One HUSKYLENS SEN0305 candidate board.
+  \item One ESP32-S3 development board.
+  \item One safe eight-channel LED driver stage and four to eight LEDs.
+  \item Two temperature sensors and one current monitor.
+  \item One regulated power system with separate camera and LED branches.
+  \item One Raspberry Pi or computer for ADALM-PLUTO.
+  \item Two ADALM-PLUTO units for the complete transmit-and-receive test.
+\end{itemize}
+
+\section{How to Use HUSKYLENS for Testing}
+
+\subsection{First test with the standard firmware}
+
+This test checks the board before doing difficult custom-firmware work.
+
+\begin{enumerate}
+  \item Power HUSKYLENS with a stable 5 V supply.
+  \item Use the HUSKYLENS menu to select UART communication.
+  \item Connect HUSKYLENS TX, RX and ground to an ESP32-S3. Cross TX and RX.
+  \item Make sure both boards use compatible logic voltage.
+  \item Use the official HUSKYLENS library to read blocks, positions and IDs.
+  \item Test the screen, built-in functions and front fill lights.
+  \item Measure current, temperature and the time needed for each result.
+\end{enumerate}
+
+This first test cannot run the final custom brightness model. It only shows that
+the camera, communication and power system work.
+
+\subsection{Custom-firmware research path}
+
+The full project needs a more difficult path:
+
+\begin{enumerate}
+  \item Save the official recovery firmware before changing the board.
+  \item Identify the exact camera sensor and all K210 pin connections.
+  \item Prepare a K210 development toolchain and a working camera driver.
+  \item Capture a small image and calculate brightness for four to eight regions.
+  \item Run the small model and create eight requested duty-cycle values.
+  \item Send the values by UART to the ESP32-S3.
+  \item Let the ESP32-S3 check temperature, current and duty-cycle limits.
+  \item Generate eight PWM signals and drive the LEDs through safe power stages.
+  \item Compress only selected images and send them at a low rate to the Linux host.
+  \item Let the Linux host packetise the image and transmit it with ADALM-PLUTO.
+\end{enumerate}
+
+This path is possible in principle because the K210 is capable, but it is a
+reverse-engineering task on this HUSKYLENS product. It should be tested before
+deciding that HUSKYLENS is the final processor board.
+
+\section{Recommended Complete System}
+
+\begin{enumerate}
+  \item HUSKYLENS camera with custom K210 firmware performs the brightness model.
+  \item It sends eight requested light values to an ESP32-S3 or STM32 by UART.
+  \item The companion controller reads sensors and generates eight safe PWM signals.
+  \item Constant-current drivers power the LEDs.
+  \item HUSKYLENS sends selected compressed images to a Raspberry Pi or computer.
+  \item The Linux device controls ADALM-PLUTO and transmits the image data.
+  \item A second ADALM-PLUTO receives the data and sends it to another computer.
+\end{enumerate}
+
+\section{Additional K210 Features}
+
+The K210 chip also provides useful features, but many are not available on the
+external HUSKYLENS connector:
+
+\begin{itemize}
+  \item Hardware AI accelerator for small neural networks.
+  \item Dual RISC-V processor cores.
+  \item Fast image processing through the camera interface.
+  \item Support for small quantised neural-network models.
+  \item Enough speed for regional brightness calculation and simple image control.
+  \item The ability to reduce data by sending brightness values instead of full images.
+\end{itemize}
+
+The HUSKYLENS screen and its two front lights are useful during laboratory tests.
+The screen can be turned off or reduced to save power. These two lights are not a
+replacement for the project's four to eight external LED channels.
+
+\section{Suggested Processor and Camera Boards}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm}p{2.2cm}p{2.3cm}X p{3.1cm}}
+\toprule
+Board & Camera included & Camera interface & Image transfer & Short project note \\
+\midrule
+ESP32-S3-EYE & Yes, 2 MP OV2640 & DVP camera interface & Wi-Fi is the easiest;
+USB, SPI or UART need application code & Eight PWM channels. Best low-cost first
+prototype for a small brightness model. \\
+
+Arduino Nicla Vision & Yes, 2 MP & Internal DCMI interface & Wi-Fi, USB, UART or
+SPI using custom Arduino code & Compact 22.86 mm board, TinyML and ten PWM pins.
+Best compact all-in-one option. \\
+
+OpenMV Cam H7 Plus & Yes, removable 5 MP OV5640 & Camera-module connector to STM32
+DCMI & USB video/serial, microSD, UART or SPI & Very easy image programming and
+hardware JPEG. Add a PWM driver or second MCU for eight LEDs. \\
+
+Sipeed MaixCAM & Yes, normally 4 MP & 4-lane MIPI CSI & Wi-Fi, USB network,
+optional Ethernet, UART for small results & Strong AI, raw-image access and video
+encoding. Good laboratory option but larger and higher power. \\
+
+Sipeed MaixDuino K210 & Camera depends on kit & DVP 24-pin camera connector &
+USB-to-UART is slow; UART or SPI to another controller & Open and programmable
+K210 board. Better than HUSKYLENS when K210 must be used. \\
+
+Raspberry Pi Zero 2 W & No; add a Pi camera & 2-lane MIPI CSI-2 & Wi-Fi, USB,
+microSD and network streaming & Can control ADALM-PLUTO directly with libiio. Use
+an ESP32 or PWM driver for accurate eight-channel LED control. \\
+
+HUSKYLENS K210 & Yes & Internal camera; not exposed & Detection results by UART or
+I2C; photos only saved to SD & No raw-image stream or easy custom program upload.
+Not recommended as the final project controller. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Simple recommendation:}
+
+\begin{itemize}
+  \item Choose \textbf{ESP32-S3-EYE} for the cheapest and easiest first prototype.
+  \item Choose \textbf{Nicla Vision} when compact size, camera and PWM are needed
+  on one board.
+  \item Choose \textbf{MaixCAM} when stronger AI and easier image streaming are
+  more important than power and size.
+  \item Choose \textbf{Raspberry Pi Zero 2 W} when the same board must control
+  ADALM-PLUTO directly.
+\end{itemize}
+
+\section{Checks Before Selecting the Final Processor}
+
+Before buying more boards, perform these checks:
+
+\begin{itemize}
+  \item Confirm that custom firmware can start the exact HUSKYLENS camera version.
+  \item Measure the size of one compressed image and the real frame rate.
+  \item Check whether 1 Mbit/s UART is fast enough for the required image rate.
+  \item Measure model execution time, board current and temperature.
+  \item Test eight-channel PWM with the companion controller and LED drivers.
+  \item Test the thermal shutdown without depending on HUSKYLENS software.
+  \item Test one image transfer through the Linux host and both PlutoSDR units.
+  \item Compare the total size and power with a more open camera processor board.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4cm}X}
+\toprule
+Situation & Recommendation \\
+\midrule
+Learning built-in machine vision & HUSKYLENS is a good and easy choice. \\
+Quick laboratory camera test & HUSKYLENS is useful. \\
+Custom brightness model & Use HUSKYLENS only after proving custom firmware and
+camera access. \\
+Eight LED channels & Add an ESP32-S3 or STM32 and proper LED drivers. \\
+Raw image transmission & Add custom firmware and a Linux host, or choose a more
+open camera board. \\
+Small final capsule hardware & Do not use the complete HUSKYLENS board. Design a
+smaller custom board after the algorithm is proven. \\
+Lowest development risk & Select a processor board with documented camera access,
+model deployment, GPIO/PWM and image streaming. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Final Conclusion}
+
+\colorbox{lightgreen}{\parbox{0.94\textwidth}{
+The K210 processor is powerful enough for the small brightness-control model.
+However, the candidate HUSKYLENS product hides most K210 pins and camera controls.
+Using it for this project requires custom firmware, another microcontroller for
+eight PWM channels and safety, and a Linux computer between the camera system and
+ADALM-PLUTO.
+}}
+
+Therefore, HUSKYLENS should be treated as a \textbf{candidate laboratory board},
+not the final selected processor. It is useful for testing camera ideas, but its
+52 mm by 44.5 mm board is too large for a real swallowable capsule. A later version
+of the project will need a smaller and more open camera and processor board.
+
+\section{References}
+
+\begin{enumerate}
+  \item \href{https://roboticx.ps/product/gravity-huskylens-an-easy-to-use-ai-machine-vision-sensor/}{RoboticX: Gravity HUSKYLENS product page}
+
+  \item \href{https://wiki.dfrobot.com/sen0305/}{DFRobot: HUSKYLENS SEN0305 documentation}
+
+  \item \href{https://github.com/HuskyLens/HUSKYLENSArduino/blob/master/HUSKYLENS\%20Protocol.md}{Official HUSKYLENS communication protocol}
+
+  \item \href{https://raw.githubusercontent.com/DFRobot/Wiki/master/SEN0305/res/HuskyLens\%20WIKI\%20Document.pdf}{DFRobot HUSKYLENS guide: 20 built-in object classes}
+
+  \item \href{https://github.com/HuskyLens/HUSKYLENSUploader}{Official HUSKYLENS firmware uploader repository}
+
+  \item \href{https://developer.analog.com/docs/system-level/tools/pluto/hacking/hardware.html}{Analog Devices: ADALM-PLUTO hardware guide}
+
+  \item \href{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/ledc.html}{Espressif: ESP32-S3 LED PWM controller documentation}
+
+  \item \href{https://developer.analog.com/docs/system-level/tools/pluto/users/intro/}{Analog Devices: ADALM-PLUTO USB and libiio interfaces}
+
+  \item \href{https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/usb_host.html}{Espressif: ESP32-S3 USB host documentation}
+
+  \item \href{https://www.analog.com/en/products/max3421e.html}{Analog Devices: MAX3421E USB host-controller information}
+
+  \item \href{https://docs.espressif.com/projects/esp-board-manager/en/latest/references/boards/esp32_s3_eye.html}{Espressif: ESP32-S3-EYE hardware guide}
+
+  \item \href{https://docs.arduino.cc/tutorials/nicla-vision/user-manual}{Arduino: Nicla Vision user manual}
+
+  \item \href{https://docs.openmv.io/dev/openmvcam/quickref/openmv-cam-h7-plus.html}{OpenMV: Cam H7 Plus hardware guide}
+
+  \item \href{https://en.wiki.sipeed.com/hardware/en/maixcam/maixcam.html}{Sipeed: MaixCAM hardware guide}
+
+  \item \href{https://wiki.sipeed.com/hardware/en/maix/maixpy_develop_kit_board/maix_duino.html}{Sipeed: MaixDuino K210 hardware guide}
+
+  \item \href{https://www.raspberrypi.com/documentation/computers/zero.html}{Raspberry Pi: Zero 2 W hardware documentation}
+\end{enumerate}
+
+\end{document}

@@ -12,7 +12,14 @@ import bpy
 import bmesh
 import math
 import os
+import sys
+from pathlib import Path
 from mathutils import Vector
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_data_paths import image_path
+
+IMAGE_DIR = image_path("3D_printing")
+IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # -----------------------------------------------------------------------------
@@ -485,7 +492,7 @@ def render_previews(upper_shells, lower_shells):
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera.data.lens = 57
 
-    scene.render.filepath = os.path.join(OUTPUT_DIR, "v4_scaled_track_assembled.png")
+    scene.render.filepath = str(IMAGE_DIR / "v4_scaled_track_assembled.png")
     bpy.ops.render.render(write_still=True)
 
     # Open every upper half to show the lumen and folds, then restore assembly.
@@ -494,7 +501,7 @@ def render_previews(upper_shells, lower_shells):
     camera.location = (0.0, -780.0, 600.0)
     target = Vector((0.0, 0.0, 35.0))
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    scene.render.filepath = os.path.join(OUTPUT_DIR, "v4_scaled_track_exploded.png")
+    scene.render.filepath = str(IMAGE_DIR / "v4_scaled_track_exploded.png")
     bpy.ops.render.render(write_still=True)
     for obj in upper_shells:
         obj.location.z -= 105.0

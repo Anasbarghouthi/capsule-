@@ -7,9 +7,12 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 import time
+import sys
 
 
-IMAGE_DIR = Path(__file__).resolve().parent / "images"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_data_paths import image_path
+IMAGE_DIR = image_path("ESP32-S3_camera_test/images")
 BAUD_RATE = 115200  # USB CDC port setting, not the native USB wire speed.
 CAPTURE_TIMEOUT = 20.0
 MAX_FRAME_BYTES = 2_000_000

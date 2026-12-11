@@ -1,13 +1,16 @@
 """Create a visual example of the row-major LED region indexing."""
 
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
 
 BASE_DIR = Path(__file__).resolve().parent
-INPUT_IMAGE = BASE_DIR / "result" / "5.png"
-OUTPUT_IMAGE = BASE_DIR / "region_indexing_example.png"
+sys.path.insert(0, str(BASE_DIR.parents[1]))
+from project_data_paths import image_path
+INPUT_IMAGE = image_path("PWM without AI/Image_Processing/result/5.png")
+OUTPUT_IMAGE = image_path("PWM without AI/Image_Processing/region_indexing_example.png")
 ROWS = 4
 COLUMNS = 4
 

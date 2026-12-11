@@ -1,0 +1,26 @@
+{
+  "data_integrity_passed": true,
+  "errors": [],
+  "verified_images": 6434,
+  "python": "C:\\Users\\TUF\\Desktop\\Ai model for capsule endoscopy for detection cancer\\full_project\\.venv\\Scripts\\python.exe",
+  "packages": {
+    "Pillow": "12.3.0",
+    "numpy": "2.4.6",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.0+cu130",
+    "ultralytics": "8.4.163"
+  },
+  "cuda_available": true,
+  "training_started": true,
+  "training_authorized": true,
+  "training_scope": "exploratory conventional-endoscopy polyp detection",
+  "technical_training_ready": true,
+  "technical_blockers": [],
+  "clinical_readiness": false,
+  "clinical_limitations": [
+    "Capsule data has not been incorporated; local data is conventional endoscopy.",
+    "Patient/video independence is unverified; current splits are provisional.",
+    "Medical label review and independent external evaluation remain outstanding.",
+    "The target is polyp, not pathology-confirmed cancer."
+  ]
+}

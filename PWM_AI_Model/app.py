@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from PIL import Image, ImageDraw, ImageOps, ImageTk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_data_paths import DATA_ROOT, PATHS, resolve_image_input
 from pwm_controller import SUPPORTED_EXTENSIONS, led_circle_layout, recommend_led_pwms
 
 
@@ -72,7 +75,10 @@ class PwmImageApp:
 
     def choose_image(self) -> None:
         extensions = " ".join(f"*{extension}" for extension in sorted(SUPPORTED_EXTENSIONS))
-        selected = filedialog.askopenfilename(filetypes=[("Image files", extensions), ("All files", "*.*")])
+        selected = filedialog.askopenfilename(
+            initialdir=str(DATA_ROOT / PATHS["images"]),
+            filetypes=[("Image files", extensions), ("All files", "*.*")],
+        )
         if not selected:
             return
         self.image_path = Path(selected)
@@ -160,7 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("--maximum", type=float, default=100.0)
     args = parser.parse_args()
     if args.image:
-        run_cli(args.image, args)
+        run_cli(resolve_image_input(args.image), args)
     else:
         root = tk.Tk()
         PwmImageApp(root)

@@ -1,0 +1,5 @@
+{
+  "version": "polyp-yolo26s-v1",
+  "weights": "runs/training/polyp_yolo26s_v1/weights/best.pt",
+  "status": "Selected after completing 100 epochs and evaluation on the held-out test split."
+}

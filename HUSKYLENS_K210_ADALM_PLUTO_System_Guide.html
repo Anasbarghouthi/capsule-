@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Exact engineering assessment of the DFRobot Gravity HUSKYLENS SEN0305 K210 sensor for brightness-to-PWM illumination control and ADALM-PLUTO image transmission.">
+  <title>HUSKYLENS K210 System Guide</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06101c;
+      --panel: #0d2033;
+      --panel2: #112941;
+      --text: #f3f8fc;
+      --muted: #aac0d2;
+      --line: rgba(154, 193, 220, .23);
+      --cyan: #49dcff;
+      --green: #52e4a8;
+      --amber: #ffd06c;
+      --orange: #ff9d5d;
+      --red: #ff6c7b;
+      --violet: #ab9cff;
+      --max: 1220px;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0, rgba(73, 220, 255, .14), transparent 30rem),
+        radial-gradient(circle at 86% 9%, rgba(82, 228, 168, .1), transparent 27rem),
+        linear-gradient(180deg, #030914, var(--bg) 35rem, #091827);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--cyan); text-underline-offset: .2em; }
+    a:hover { color: #9aefff; }
+    button, input { font: inherit; }
+    h1, h2, h3 { line-height: 1.14; letter-spacing: -.035em; text-wrap: balance; }
+    p { text-wrap: pretty; }
+
+    .skip {
+      position: fixed;
+      top: .7rem;
+      left: .7rem;
+      z-index: 50;
+      transform: translateY(-170%);
+      border-radius: .7rem;
+      padding: .65rem .9rem;
+      background: white;
+      color: #06101c;
+      font-weight: 800;
+    }
+    .skip:focus { transform: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(3, 9, 20, .88);
+      backdrop-filter: blur(16px);
+    }
+    .topbar-inner {
+      width: min(var(--max), calc(100% - 2rem));
+      min-height: 68px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 850; }
+    .brand-mark {
+      position: relative;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid rgba(73, 220, 255, .55);
+      border-radius: .65rem;
+      background: #102c45;
+      box-shadow: 0 0 24px rgba(73, 220, 255, .2);
+    }
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+    .brand-mark::before {
+      inset: .38rem;
+      border: 2px solid var(--cyan);
+    }
+    .brand-mark::after {
+      width: .4rem;
+      height: .4rem;
+      top: .8rem;
+      left: .8rem;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+    .top-actions { display: flex; align-items: center; gap: .7rem; }
+    .stamp { color: var(--muted); font-size: .86rem; }
+    .button {
+      border: 1px solid rgba(73, 220, 255, .4);
+      border-radius: 999px;
+      padding: .55rem .9rem;
+      background: rgba(73, 220, 255, .08);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 750;
+    }
+    .button:hover, .button:focus-visible {
+      border-color: var(--cyan);
+      background: rgba(73, 220, 255, .16);
+      outline: none;
+    }
+
+    .hero {
+      width: min(var(--max), calc(100% - 2rem));
+      margin: auto;
+      padding: 5rem 0 3.4rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, .95fr);
+      gap: 3rem;
+      align-items: center;
+    }
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 850;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 13ch;
+      margin: 0;
+      font-size: clamp(2.6rem, 6.3vw, 5.5rem);
+      font-weight: 900;
+    }
+    h1 span { color: var(--cyan); }
+    .lead {
+      max-width: 65ch;
+      margin: 1.35rem 0 0;
+      color: #c8d9e6;
+      font-size: clamp(1.05rem, 1.7vw, 1.24rem);
+    }
+    .pill-row { margin-top: 1.7rem; display: flex; flex-wrap: wrap; gap: .65rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .42rem .7rem;
+      background: rgba(13, 32, 51, .78);
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .pill::before {
+      content: "";
+      width: .5rem;
+      height: .5rem;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(255, 208, 108, .7);
+    }
+
+    .hero-map {
+      position: relative;
+      min-height: 440px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background:
+        linear-gradient(rgba(73, 220, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(73, 220, 255, .035) 1px, transparent 1px),
+        radial-gradient(circle at center, rgba(73, 220, 255, .11), transparent 56%),
+        rgba(7, 20, 34, .88);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, .34);
+    }
+    .map-node {
+      position: absolute;
+      min-width: 132px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: .72rem .8rem;
+      background: rgba(5, 15, 27, .96);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+    }
+    .map-node strong { display: block; font-size: .9rem; }
+    .map-node small { color: var(--muted); font-size: .73rem; }
+    .node-husky { top: 42px; left: 50%; transform: translateX(-50%); border-color: rgba(73, 220, 255, .65); }
+    .node-mcu { top: 184px; left: 30px; border-color: rgba(82, 228, 168, .55); }
+    .node-led { top: 184px; right: 30px; border-color: rgba(255, 208, 108, .55); }
+    .node-linux { bottom: 36px; left: 30px; border-color: rgba(171, 156, 255, .55); }
+    .node-pluto { bottom: 36px; right: 30px; border-color: rgba(255, 157, 93, .55); }
+    .flow {
+      position: absolute;
+      height: 2px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: .62;
+    }
+    .flow::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 15px var(--cyan);
+      animation: travel 2.5s linear infinite;
+    }
+    .f1 { width: 150px; top: 122px; left: calc(50% - 20px); transform: rotate(143deg); }
+    .f2 { width: 160px; top: 229px; left: 143px; transform: rotate(0deg); }
+    .f3 { width: 146px; top: 272px; left: 90px; transform: rotate(65deg); }
+    .f4 { width: 160px; bottom: 77px; left: 143px; transform: rotate(0deg); }
+    @keyframes travel { from { left: 0; } to { left: calc(100% - 10px); } }
+
+    .page {
+      width: min(var(--max), calc(100% - 2rem));
+      margin: auto;
+      display: grid;
+      grid-template-columns: 225px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: .8rem;
+      background: rgba(5, 15, 27, .78);
+      backdrop-filter: blur(14px);
+    }
+    .toc strong {
+      display: block;
+      margin: .3rem .6rem .7rem;
+      color: var(--muted);
+      font-size: .76rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .toc a {
+      display: block;
+      border-left: 2px solid transparent;
+      border-radius: 0 .6rem .6rem 0;
+      padding: .45rem .62rem;
+      color: #bad0df;
+      font-size: .84rem;
+      text-decoration: none;
+    }
+    .toc a:hover, .toc a.active {
+      border-left-color: var(--cyan);
+      background: rgba(73, 220, 255, .08);
+      color: white;
+    }
+    main { min-width: 0; }
+    .section {
+      margin-bottom: 2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(1.2rem, 3vw, 2rem);
+      background: linear-gradient(145deg, rgba(13, 32, 51, .96), rgba(7, 21, 36, .91));
+      box-shadow: 0 17px 48px rgba(0, 0, 0, .2);
+    }
+    .section[id] { scroll-margin-top: 88px; }
+    .section-head {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1.35rem;
+    }
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 2.7rem;
+      height: 2.7rem;
+      border: 1px solid rgba(73, 220, 255, .4);
+      border-radius: .85rem;
+      background: rgba(73, 220, 255, .08);
+      color: var(--cyan);
+      font-weight: 900;
+    }
+    h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.35rem); }
+    h3 { margin: 1.3rem 0 .45rem; }
+    .sub { margin: .35rem 0 0; color: var(--muted); }
+
+    .verdict {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+    }
+    .card, .feature, .protocol {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 1rem;
+      background: rgba(17, 41, 65, .72);
+    }
+    .status {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: .18rem .5rem;
+      font-size: .73rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .status.yes { background: rgba(82, 228, 168, .09); color: var(--green); }
+    .status.no { background: rgba(255, 108, 123, .09); color: var(--red); }
+    .status.cond { background: rgba(255, 208, 108, .09); color: var(--amber); }
+    .card h3 { margin: .75rem 0 .3rem; }
+    .card p, .feature p, .protocol p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .callout {
+      margin: 1rem 0;
+      border-left: 4px solid var(--cyan);
+      border-radius: 0 14px 14px 0;
+      padding: .9rem 1rem;
+      background: rgba(73, 220, 255, .07);
+    }
+    .callout.warning { border-left-color: var(--amber); background: rgba(255, 208, 108, .07); }
+    .callout.danger { border-left-color: var(--red); background: rgba(255, 108, 123, .07); }
+    .callout strong { display: block; margin-bottom: .2rem; }
+
+    .table-wrap {
+      margin: 1rem 0;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    table { width: 100%; min-width: 680px; border-collapse: collapse; background: rgba(4, 13, 24, .42); }
+    th, td { border-bottom: 1px solid var(--line); padding: .82rem .88rem; text-align: left; vertical-align: top; }
+    th {
+      background: rgba(73, 220, 255, .065);
+      color: #dcf7ff;
+      font-size: .79rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    td { color: #c9dae6; font-size: .9rem; }
+    tr:last-child td { border-bottom: 0; }
+    .good { color: var(--green); font-weight: 800; }
+    .bad { color: var(--red); font-weight: 800; }
+    .caution { color: var(--amber); font-weight: 800; }
+
+    .chain {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(70px, 1fr));
+      gap: .55rem;
+      align-items: center;
+      margin: 1.1rem 0;
+    }
+    .chain-node {
+      min-height: 94px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: .65rem;
+      background: rgba(17, 41, 65, .72);
+      text-align: center;
+    }
+    .chain-node strong { display: block; font-size: .86rem; }
+    .chain-node small { display: block; color: var(--muted); font-size: .73rem; }
+    .chain-link {
+      position: relative;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+    .chain-link::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 45%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: blink 1.6s ease-in-out infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+
+    .steps { counter-reset: steps; display: grid; gap: .72rem; padding: 0; list-style: none; }
+    .steps li {
+      counter-increment: steps;
+      position: relative;
+      min-height: 3rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: .7rem .8rem .7rem 3.45rem;
+      background: rgba(17, 41, 65, .58);
+    }
+    .steps li::before {
+      content: counter(steps);
+      position: absolute;
+      top: .58rem;
+      left: .7rem;
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: .65rem;
+      background: rgba(73, 220, 255, .1);
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    .protocols, .features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .8rem;
+      margin-top: 1rem;
+    }
+    .protocol b { color: var(--cyan); }
+    .feature b { display: block; margin-bottom: .3rem; color: var(--green); }
+
+    .demo, .calculator {
+      margin-top: 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 1rem;
+      background: rgba(4, 14, 26, .58);
+    }
+    .demo h3, .calculator h3 { margin-top: 0; }
+    .slider {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) auto;
+      gap: .9rem;
+      align-items: center;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .readout {
+      min-width: 5.5rem;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      padding: .4rem .6rem;
+      background: #06101c;
+      text-align: center;
+      font-weight: 850;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .65rem;
+      margin-top: .9rem;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: .7rem;
+      background: rgba(17, 41, 65, .58);
+    }
+    .metric span { display: block; color: var(--muted); font-size: .74rem; }
+    .metric strong { display: block; margin-top: .15rem; font-size: .9rem; }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .75rem;
+    }
+    label { color: #d9e8f3; font-size: .84rem; font-weight: 750; }
+    input[type="number"] {
+      width: 100%;
+      margin-top: .3rem;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      padding: .58rem .65rem;
+      background: #06101c;
+      color: var(--text);
+    }
+    .result {
+      margin-top: .85rem;
+      border-radius: 12px;
+      padding: .85rem .9rem;
+      background: linear-gradient(90deg, rgba(73, 220, 255, .1), rgba(82, 228, 168, .06));
+    }
+    .result strong { color: var(--green); font-size: 1.3rem; }
+
+    .packet {
+      display: grid;
+      grid-template-columns: .65fr .7fr .7fr .85fr .9fr 2.2fr .7fr;
+      gap: 2px;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    .packet span {
+      min-width: 82px;
+      border: 1px solid rgba(73, 220, 255, .22);
+      padding: .62rem .3rem;
+      background: rgba(73, 220, 255, .06);
+      text-align: center;
+      color: #ddf8ff;
+      font-size: .75rem;
+      font-weight: 750;
+    }
+
+    .refs { display: grid; gap: .62rem; padding-left: 1.2rem; }
+    .refs li { color: var(--muted); }
+    .refs a { font-weight: 700; }
+    footer {
+      width: min(var(--max), calc(100% - 2rem));
+      margin: 2rem auto 0;
+      padding: 2rem 0 3.2rem;
+      color: var(--muted);
+      font-size: .87rem;
+      text-align: center;
+    }
+
+    @media (max-width: 990px) {
+      .hero { grid-template-columns: 1fr; }
+      h1 { max-width: 17ch; }
+      .page { grid-template-columns: 1fr; }
+      .toc { position: static; display: flex; gap: .15rem; overflow-x: auto; }
+      .toc strong { display: none; }
+      .toc a { flex: 0 0 auto; border-left: 0; border-bottom: 2px solid transparent; border-radius: .6rem; }
+      .toc a.active { border-left: 0; border-bottom-color: var(--cyan); }
+      .verdict { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .stamp { display: none; }
+      .topbar-inner, .hero, .page, footer { width: min(100% - 1rem, var(--max)); }
+      .hero { padding-top: 3.4rem; }
+      .hero-map { min-height: 515px; }
+      .node-husky { top: 34px; }
+      .node-mcu { top: 175px; left: 20px; }
+      .node-led { top: 175px; right: 20px; }
+      .node-linux { bottom: 42px; left: 20px; }
+      .node-pluto { bottom: 42px; right: 20px; }
+      .verdict, .protocols, .features, .inputs { grid-template-columns: 1fr; }
+      .chain { grid-template-columns: 1fr; }
+      .chain-node { min-height: 72px; }
+      .chain-link { width: 2px; height: 24px; margin: auto; background: linear-gradient(transparent, var(--cyan), transparent); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .packet { grid-template-columns: repeat(7, minmax(88px, 1fr)); }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: #17232d; font-size: 11pt; }
+      .topbar, .toc, .hero-map, .flow, .button, input { display: none !important; }
+      .hero, .page, footer { width: 100%; }
+      .hero { display: block; padding: 1rem 0; }
+      h1, h1 span, h2, h3, .icon, .good, .bad, .caution { color: #17232d; }
+      .section, .card, .feature, .protocol, .demo, .calculator, .metric, .chain-node {
+        break-inside: avoid;
+        box-shadow: none;
+        background: white;
+        color: #17232d;
+      }
+      .section { margin-bottom: .75rem; border-color: #b6c2ca; }
+      .sub, td, .card p, .feature p, .protocol p, .refs li, footer { color: #47545f; }
+      a { color: #075b84; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to report</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>HUSKYLENS System Guide</span></div>
+      <div class="top-actions">
+        <span class="stamp">Exact product: DFRobot SEN0305 · 29 November 2026</span>
+        <button class="button" id="printReport" type="button">Print report</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">Product-specific engineering assessment</p>
+      <h1 id="hero-title">HUSKYLENS K210, <span>illumination</span> and PlutoSDR</h1>
+      <p class="lead">
+        This report applies specifically to the DFRobot Gravity HUSKYLENS SEN0305 sold by RoboticX.
+        It is a closed vision sensor built around K210—not a general K210 development board.
+      </p>
+      <div class="pill-row">
+        <span class="pill">UART / I²C only</span>
+        <span class="pill">No exposed 4–8 PWM</span>
+        <span class="pill">No raw-image stream</span>
+        <span class="pill">Companion hardware required</span>
+      </div>
+    </div>
+
+    <div class="hero-map" aria-label="Animated recommended HUSKYLENS system">
+      <div class="map-node node-husky"><strong>HUSKYLENS SEN0305</strong><small>camera + K210 + screen</small></div>
+      <div class="map-node node-mcu"><strong>Companion MCU</strong><small>8 PWM + sensors + safety</small></div>
+      <div class="map-node node-led"><strong>LED drivers</strong><small>4–8 constant-current channels</small></div>
+      <div class="map-node node-linux"><strong>Linux USB host</strong><small>image packets + libiio</small></div>
+      <div class="map-node node-pluto"><strong>ADALM-PLUTO</strong><small>I/Q modem + RF</small></div>
+      <span class="flow f1" aria-hidden="true"></span>
+      <span class="flow f2" aria-hidden="true"></span>
+      <span class="flow f3" aria-hidden="true"></span>
+      <span class="flow f4" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <div class="page">
+    <nav class="toc" aria-label="Report sections">
+      <strong>Contents</strong>
+      <a href="#decision">Decision</a>
+      <a href="#product">Exact hardware</a>
+      <a href="#model">Your PWM model</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#pwm">LED PWM</a>
+      <a href="#camera">Camera control</a>
+      <a href="#external-camera">External camera</a>
+      <a href="#pluto">ADALM-PLUTO</a>
+      <a href="#radio">Image RF link</a>
+      <a href="#communications">Protocols</a>
+      <a href="#thermal">Sensor actions</a>
+      <a href="#power">Power</a>
+      <a href="#additional">Additional features</a>
+      <a href="#sources">Sources</a>
+    </nav>
+
+    <main id="content">
+      <section class="section" id="decision">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">01</span>
+          <div><h2>Engineering decision</h2><p class="sub">The product can participate in the project, but it cannot perform the complete requested system in its documented factory configuration.</p></div>
+        </div>
+
+        <div class="verdict">
+          <article class="card">
+            <span class="status yes">Available</span>
+            <h3>Camera + K210</h3>
+            <p>Integrated OV2640 or GC0328 camera, K210 processor, display, microSD and built-in recognition algorithms.</p>
+          </article>
+          <article class="card">
+            <span class="status no">Not exposed</span>
+            <h3>4–8 PWM outputs</h3>
+            <p>The external connector contains only TX/SDA, RX/SCL, ground and power. General K210 PWM pins are not brought out.</p>
+          </article>
+          <article class="card">
+            <span class="status no">Not documented</span>
+            <h3>Custom PWM AI model</h3>
+            <p>Original HUSKYLENS supports seven built-in algorithms and learned examples, not deployment of an arbitrary user model.</p>
+          </article>
+          <article class="card">
+            <span class="status no">Not provided</span>
+            <h3>Raw image streaming</h3>
+            <p>UART/I²C returns blocks, arrows, coordinates and IDs. A photo command saves to microSD; it does not return image bytes.</p>
+          </article>
+          <article class="card">
+            <span class="status no">No USB host</span>
+            <h3>Direct Pluto connection</h3>
+            <p>HUSKYLENS USB supplies power and upgrades firmware through USB-to-UART. It cannot host PlutoSDR.</p>
+          </article>
+          <article class="card">
+            <span class="status cond">Possible with redesign</span>
+            <h3>Complete intended system</h3>
+            <p>Requires custom replacement firmware, a companion PWM/safety controller and a Linux USB host for Pluto.</p>
+          </article>
+        </div>
+
+        <div class="callout danger">
+          <strong>Critical purchase distinction</strong>
+          “Contains a K210” does not mean “exposes all K210 capabilities.” HUSKYLENS deliberately hides low-level
+          camera, GPIO, PWM and SPI access behind a simple UART/I²C result protocol.
+        </div>
+      </section>
+
+      <section class="section" id="product">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">02</span>
+          <div><h2>Exact HUSKYLENS hardware</h2><p class="sub">Verified specifications for the original SEN0305 linked from RoboticX.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part</th><th>Documented specification</th><th>Project consequence</th></tr></thead>
+            <tbody>
+              <tr><td>Processor</td><td>Kendryte K210, dual-core 64-bit RISC-V, 400 MHz</td><td>Enough compute for brightness analysis if custom firmware can access the camera</td></tr>
+              <tr><td>Image sensor</td><td>OV2640 or GC0328 depending hardware revision; seller/manufacturer confirmation required</td><td>Do not design optics or extension cable until the exact sensor and revision are confirmed</td></tr>
+              <tr><td>Display</td><td>2.0-inch IPS, 320×240</td><td>Useful for setup; consumes space and power and is unnecessary inside a capsule prototype</td></tr>
+              <tr><td>External data</td><td>One 4-pin connector switchable between UART and I²C</td><td>No documented GPIO, SPI or PWM header</td></tr>
+              <tr><td>USB</td><td>Power and firmware upgrade</td><td>Not a USB host and not a documented live-image interface</td></tr>
+              <tr><td>Supply</td><td>3.3–5.0 V; typical 320 mA at 3.3 V or 230 mA at 5 V under stated test conditions</td><td>Use a stable 5 V rail with margin; do not power the illumination from HUSKYLENS</td></tr>
+              <tr><td>Size</td><td>52 × 44.5 mm</td><td>Suitable for a bench/colon-phantom rig, not a swallowable capsule</td></tr>
+              <tr><td>Built-in algorithms</td><td>Face, object tracking, object recognition, line, colour, tag and object classification</td><td>None is a documented regional brightness-to-8-PWM controller</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="model">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">03</span>
+          <div><h2>Can it run your brightness/PWM model?</h2><p class="sub">The answer depends on whether you keep the official firmware or replace it.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Operating path</th><th>Brightness model</th><th>Regional image access</th><th>Risk</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Official HUSKYLENS firmware</td>
+                <td class="bad">Cannot deploy your arbitrary TinyML/C model through the documented interface</td>
+                <td class="bad">No raw pixels over UART/I²C</td>
+                <td>Low product risk, but does not meet the requirement</td>
+              </tr>
+              <tr>
+                <td>Built-in object/colour learning</td>
+                <td class="caution">Can learn examples inside supported algorithms, but this is not your brightness controller</td>
+                <td>Only recognition blocks/IDs are returned</td>
+                <td>Easy, but functionally different</td>
+              </tr>
+              <tr>
+                <td>Custom replacement K210 firmware</td>
+                <td class="good">Technically possible: your model is small enough</td>
+                <td class="caution">Requires camera pin map, sensor driver and board reverse engineering</td>
+                <td>High: official application firmware is replaced and support may be lost</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Your small 25→32→16→4 C model easily fits the K210. The difficulty is not model size; it is access to
+          the integrated camera and outputs inside DFRobot’s closed HUSKYLENS hardware/firmware design.
+          The per-region 1–8 LED controller must also be ported from Python/NumPy to embedded C.
+        </p>
+
+        <div class="callout warning">
+          <strong>HUSKYLENS “learned models” are not arbitrary user models</strong>
+          The SD-card model export/import feature saves learned knowledge belonging to one of the seven built-in algorithms.
+          DFRobot documents user-trained model deployment for HUSKYLENS 2, not for this original K210 SEN0305.
+        </div>
+      </section>
+
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">04</span>
+          <div><h2>Architecture that satisfies your goal</h2><p class="sub">This assumes you accept advanced custom HUSKYLENS firmware development.</p></div>
+        </div>
+
+        <div class="chain" aria-label="Recommended transmitter architecture">
+          <div class="chain-node"><div><strong>HUSKYLENS camera</strong><small>integrated OV2640 / GC0328</small></div></div>
+          <span class="chain-link" aria-hidden="true"></span>
+          <div class="chain-node"><div><strong>Custom K210 firmware</strong><small>regional brightness + frame packet</small></div></div>
+          <span class="chain-link" aria-hidden="true"></span>
+          <div class="chain-node"><div><strong>Companion MCU</strong><small>8 PWM + sensors + safe state</small></div></div>
+          <span class="chain-link" aria-hidden="true"></span>
+          <div class="chain-node"><div><strong>Linux bridge + Pluto</strong><small>USB host + modem + RF</small></div></div>
+        </div>
+
+        <ol class="steps">
+          <li>Custom K210 firmware captures a low-resolution grayscale frame and accumulates four to eight regional brightness values.</li>
+          <li>K210 applies the brightness model and sends eight desired duty cycles, quality flags and a frame ID over UART.</li>
+          <li>The companion MCU validates limits, reads temperature/battery/LED-current sensors and drives external constant-current LED channels.</li>
+          <li>K210 sends selected compressed frames over the same UART or USB-to-serial path at a deliberately low frame rate.</li>
+          <li>A Raspberry Pi, Compute Module or PC receives frames, runs packetization/modulation and controls Pluto through libiio over USB.</li>
+          <li>The receiver Pluto and Linux host demodulate, reassemble and display images and regional diagnostics.</li>
+        </ol>
+
+        <div class="callout">
+          <strong>Recommended responsibility split</strong>
+          Keep the LED safety loop on the companion MCU. Keep camera/image analysis on K210.
+          Keep USB, libiio, modulation and RF packet recovery on Linux.
+        </div>
+      </section>
+
+      <section class="section" id="pwm">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">05</span>
+          <div><h2>Four to eight LED PWM channels</h2><p class="sub">The K210 silicon has PWM, but this HUSKYLENS product does not expose those pins.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Option</th><th>Can provide 8 PWM?</th><th>Connection to HUSKYLENS</th><th>Recommendation</th></tr></thead>
+            <tbody>
+              <tr><td>HUSKYLENS alone</td><td class="bad">No exposed outputs</td><td>Not applicable</td><td>Cannot drive the intended illumination system</td></tr>
+              <tr><td>ESP32-S3 companion</td><td class="good">Yes, 8 LEDC channels plus MCPWM</td><td>UART from custom HUSKYLENS firmware</td><td><strong>Best easy prototype</strong></td></tr>
+              <tr><td>STM32U5/H7 companion</td><td class="good">Yes, multiple advanced timers</td><td>UART or I²C</td><td>Best for deterministic safety and later custom hardware</td></tr>
+              <tr><td>Linux SBC + I²C PWM board</td><td class="caution">Yes, but timing depends on OS and driver</td><td>UART/USB serial from HUSKYLENS</td><td>Acceptable for bench testing, not preferred for safety</td></tr>
+              <tr><td>Dedicated LED driver</td><td class="good">Yes, depending device</td><td>Controlled by companion MCU over SPI/I²C</td><td>Preferred electrical output stage</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger">
+          <strong>PWM is only a logic signal</strong>
+          Neither HUSKYLENS nor a companion MCU may power the illumination LEDs directly.
+          Use constant-current drivers or MOSFET stages with current, duty-cycle and temperature protection.
+        </div>
+      </section>
+
+      <section class="section" id="camera">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">06</span>
+          <div><h2>Camera frame rate and resolution control</h2><p class="sub">Official firmware and custom firmware have very different capabilities.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Setting</th><th>Official HUSKYLENS firmware</th><th>Custom K210 firmware</th></tr></thead>
+            <tbody>
+              <tr><td>Resolution</td><td class="bad">No documented UART/I²C command for camera resolution</td><td class="caution">Possible through the exact sensor driver; K210 camera path is normally limited to VGA</td></tr>
+              <tr><td>Frame rate</td><td class="bad">No documented host command</td><td class="good">Application pacing and sensor clock/register control are possible</td></tr>
+              <tr><td>Exposure and gain</td><td class="bad">No documented external API</td><td class="good">Possible with sensor-specific register control</td></tr>
+              <tr><td>Colour/grayscale</td><td class="bad">Not exposed through the result protocol</td><td class="good">Possible if the camera driver supports the required format</td></tr>
+              <tr><td>Screen brightness</td><td class="good">1–100 in general settings</td><td>Custom implementation</td></tr>
+              <tr><td>Two front fill LEDs</td><td class="good">On/off and brightness 1–100 in general settings</td><td>Possible after identifying their GPIO/driver connection</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warning">
+          <strong>Do not let exposure and illumination fight</strong>
+          For your PWM controller, fix camera exposure and gain after calibration.
+          If automatic exposure changes while LED PWM also changes, the two loops can oscillate and hide the real brightness response.
+        </div>
+      </section>
+
+      <section class="section" id="external-camera">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">07</span>
+          <div><h2>External camera inside the printed colon track</h2><p class="sub">The original HUSKYLENS is not designed as a camera-interface development board.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Question</th><th>Product-specific answer</th></tr></thead>
+            <tbody>
+              <tr><td>Can a second external camera be plugged into its public connector?</td><td class="bad">No. The 4-pin connector is UART/I²C and power, not DVP camera input.</td></tr>
+              <tr><td>Can the integrated camera be moved on a longer cable?</td><td class="caution">Not officially supported. It requires opening the unit, identifying the exact camera revision, connector, pinout and signal voltage.</td></tr>
+              <tr><td>Can two cameras operate at the same time?</td><td class="bad">Not through the documented product interface.</td></tr>
+              <tr><td>Can the whole HUSKYLENS be placed in the phantom?</td><td class="caution">Mechanically possible only if the 52 × 44.5 mm body fits; it is not capsule-sized.</td></tr>
+              <tr><td>Best route for a small camera head?</td><td>Use a genuine K210 development/module board with a documented DVP connector, or keep a custom controller close to the camera and transmit digital packets.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Extending raw parallel camera signals over a long unshielded cable is unreliable. If hardware modification is unavoidable,
+          keep the cable short, add ground returns, verify 1.8/3.3 V levels and reduce pixel clock. Confirm the exact SEN0305 board revision first.
+        </p>
+      </section>
+
+      <section class="section" id="pluto">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">08</span>
+          <div><h2>Connection to ADALM-PLUTO</h2><p class="sub">HUSKYLENS USB cannot control PlutoSDR.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Path</th><th>Works?</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr><td>HUSKYLENS USB directly to Pluto USB</td><td class="bad">No</td><td>HUSKYLENS is not a USB host; the port is for power and firmware upgrade through USB-to-UART</td></tr>
+              <tr><td>HUSKYLENS 4-pin UART → Raspberry Pi/PC → USB → Pluto</td><td class="good">Yes for control/data</td><td>Linux supplies USB host and libiio; custom K210 firmware is still required for image bytes</td></tr>
+              <tr><td>Official HUSKYLENS firmware → Pluto image transmission</td><td class="bad">No live images</td><td>Official protocol returns recognition results; photo command saves to SD card only</td></tr>
+              <tr><td>Custom HUSKYLENS firmware → UART image packets → Linux → Pluto</td><td class="caution">Possible at low rate</td><td>UART bandwidth and JPEG size limit frame rate; firmware reverse engineering is required</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Practical bridge</strong>
+          Use a Raspberry Pi 4/5, Compute Module 4 or a PC. Connect HUSKYLENS custom UART through a 3.3 V-compatible serial interface,
+          then connect Pluto to the Linux host through its normal USB port. Run libiio and GNU Radio or a custom modem on Linux.
+        </div>
+      </section>
+
+      <section class="section" id="radio">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">09</span>
+          <div><h2>Image transmission with two PlutoSDRs</h2><p class="sub">Images must be turned into packets, protected bits, symbols and complex I/Q samples.</p></div>
+        </div>
+
+        <ol class="steps">
+          <li>Custom K210 firmware captures and compresses or subsamples the frame.</li>
+          <li>UART packets carry frame ID, chunk number, payload length, image bytes and CRC to Linux.</li>
+          <li>Linux adds forward-error correction, interleaving and QPSK/OFDM modulation.</li>
+          <li>libiio streams complex I/Q samples to the transmitting Pluto.</li>
+          <li>The receiving Pluto returns I/Q samples to its Linux host for synchronization and demodulation.</li>
+          <li>Valid packets are reassembled and the computer displays the image and regional brightness map.</li>
+        </ol>
+
+        <div class="calculator">
+          <h3>UART/image-rate estimator</h3>
+          <p class="sub">Current HUSKYLENS settings document UART rates up to 1,000,000 bit/s. Real payload is lower because of 8N1 framing, packet headers and processing.</p>
+          <div class="inputs">
+            <label>Average compressed frame (KB)<input id="imageSize" type="number" min="1" max="500" value="20"></label>
+            <label>Frames per second<input id="frameRate" type="number" min=".1" max="60" step=".1" value="2"></label>
+            <label>Packet/FEC overhead (%)<input id="overhead" type="number" min="0" max="300" value="60"></label>
+          </div>
+          <div class="result" aria-live="polite">
+            Required payload: <strong id="bitrate">0.51 Mbit/s</strong>
+            <div id="bitrateNote">Potentially compatible with 1 Mbit/s UART after careful implementation.</div>
+          </div>
+        </div>
+
+        <div class="callout warning">
+          <strong>RF validation order</strong>
+          First test Pluto TX-to-RX through a coaxial cable and suitable attenuators. Validate the modem and packet recovery before using antennas.
+          Comply with spectrum rules, RF exposure requirements and any medical-device constraints.
+        </div>
+      </section>
+
+      <section class="section" id="communications">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">10</span>
+          <div><h2>Documented HUSKYLENS communications</h2><p class="sub">These are product-level interfaces, not every peripheral present inside the K210 chip.</p></div>
+        </div>
+
+        <div class="protocols">
+          <article class="protocol"><b>UART</b><p>Factory settings support 9600, 115200 and 1,000,000 bit/s. The published protocol uses framed commands with header, address, length, command, data and checksum.</p></article>
+          <article class="protocol"><b>I²C</b><p>HUSKYLENS operates as a vision-sensor device at address 0x32. The published protocol baseline is 100 kbit/s.</p></article>
+          <article class="protocol"><b>USB-to-UART</b><p>Used for power and firmware upgrade. It is not a USB host, mass image interface or direct Pluto controller.</p></article>
+          <article class="protocol"><b>microSD</b><p>Saves photos and learned knowledge files. A photo request stores the image on the card; the protocol does not send the photo bytes to the host.</p></article>
+          <article class="protocol"><b>Built-in result protocol</b><p>Returns recognition blocks/arrows, coordinates, dimensions and IDs. It can also change algorithms, show text and trigger learning/model save/load.</p></article>
+          <article class="protocol"><b>Not externally exposed</b><p>No documented general SPI, PWM, ADC, USB host, Ethernet, CAN, Wi-Fi or Bluetooth connection is available on SEN0305.</p></article>
+        </div>
+
+        <h3>Suggested custom UART packet between K210 and companion MCU</h3>
+        <div class="packet" aria-label="Suggested custom firmware packet">
+          <span>Sync</span><span>Version</span><span>Type</span><span>Length</span><span>Frame ID</span><span>8 PWM targets + quality + temperature</span><span>CRC</span>
+        </div>
+      </section>
+
+      <section class="section" id="thermal">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">11</span>
+          <div><h2>Temperature and sensor actions</h2><p class="sub">The companion MCU should read sensors and own the final safety decision.</p></div>
+        </div>
+
+        <p>
+          Place a digital temperature sensor near HUSKYLENS and another near the LED board. Read battery voltage and LED current through
+          the companion MCU’s ADC or an external ADC. Official HUSKYLENS firmware cannot be commanded to change resolution or frame rate;
+          custom replacement firmware is required for those thermal actions.
+        </p>
+
+        <div class="demo">
+          <h3>Example system policy</h3>
+          <div class="slider">
+            <input id="temperature" type="range" min="20" max="90" value="38" aria-label="Example measured temperature">
+            <output class="readout" id="tempValue">38 °C</output>
+          </div>
+          <div class="metrics" aria-live="polite">
+            <div class="metric"><span>State</span><strong id="thermalState">Normal</strong></div>
+            <div class="metric"><span>Custom camera</span><strong id="thermalResolution">320×240</strong></div>
+            <div class="metric"><span>Frame rate</span><strong id="thermalFps">5 fps</strong></div>
+            <div class="metric"><span>LED ceiling</span><strong id="thermalLed">80%</strong></div>
+            <div class="metric"><span>RF transfer</span><strong id="thermalTx">Every frame</strong></div>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <strong>Independent hardware shutdown</strong>
+          At a critical temperature, the companion MCU or LED driver should turn illumination off even if HUSKYLENS firmware is stalled.
+          Do not depend only on a UART command for thermal safety.
+        </div>
+      </section>
+
+      <section class="section" id="power">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">12</span>
+          <div><h2>Powering this exact product</h2><p class="sub">HUSKYLENS, Pluto and illumination should use separate regulated branches.</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Branch</th><th>Supply recommendation</th><th>Important note</th></tr></thead>
+            <tbody>
+              <tr><td>HUSKYLENS SEN0305</td><td>Stable 5 V supply; allow at least 0.5 A, preferably 1 A development margin</td><td>Typical documented current is 230 mA at 5 V under one test condition; peaks and accessories need margin</td></tr>
+              <tr><td>Companion MCU</td><td>Its own regulated 3.3/5 V branch or a well-sized common 5 V regulator</td><td>Use 3.3 V-compatible UART logic and common ground</td></tr>
+              <tr><td>Illumination</td><td>Separate current-regulated LED branch</td><td>Do not draw LED current through HUSKYLENS or MCU pins</td></tr>
+              <tr><td>ADALM-PLUTO</td><td>Clean 5 V USB/external-power branch</td><td>Analog Devices provides a separate power connector because consumption can exceed a standard USB 2.0 unit load</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li>Use star grounding and filtering so LED PWM currents do not contaminate camera images or SDR RF performance.</li>
+          <li>Keep switching regulators, LED wiring and Pluto antennas physically separated during RF testing.</li>
+          <li>The HUSKYLENS display and front fill LEDs consume power; lower their brightness or disable them when not required.</li>
+          <li>Development boards and PlutoSDR are suitable for a bench/phantom prototype, not for an ingestible capsule.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="additional">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">13</span>
+          <div><h2>Additional K210 features</h2><p class="sub">Features specifically available through this HUSKYLENS product, plus useful extensions.</p></div>
+        </div>
+
+        <div class="features">
+          <article class="feature"><b>Seven ready-made vision algorithms</b><p>Useful for independent phantom experiments such as colour/marker tracking, even though they do not replace the brightness controller.</p></article>
+          <article class="feature"><b>On-device learning</b><p>Objects can be learned with the button and stored as IDs inside supported algorithms without training on a PC.</p></article>
+          <article class="feature"><b>Learned-model backup</b><p>Knowledge from each built-in algorithm can be saved to and loaded from microSD. This is not arbitrary model deployment.</p></article>
+          <article class="feature"><b>Photo and screenshot storage</b><p>The protocol can request a photo be saved to microSD for later inspection and calibration records.</p></article>
+          <article class="feature"><b>Integrated diagnostic display</b><p>The 320×240 screen is helpful during setup, and external code can place short custom text on the interface.</p></article>
+          <article class="feature"><b>Front fill LEDs</b><p>Two onboard lights can be enabled and their brightness set from 1–100; they are not a substitute for 4–8 external illumination channels.</p></article>
+          <article class="feature"><b>Protocol speed selection</b><p>Current general settings offer UART 9600, 115200 and 1,000,000 bit/s, or I²C/automatic detection.</p></article>
+          <article class="feature"><b>Coordinates and IDs</b><p>Built-in algorithms can return block centres, width, height, line endpoints and learned IDs to a companion controller.</p></article>
+          <article class="feature"><b>Companion safety controller</b><p>An ESP32-S3 or STM32 can add eight PWM channels, ADC measurements, watchdog, LED-current feedback and fail-safe shutdown.</p></article>
+          <article class="feature"><b>Linux/Pluto bridge</b><p>A Raspberry Pi or PC adds USB host, libiio, GNU Radio, image reassembly and RF-link adaptation.</p></article>
+          <article class="feature"><b>HUSKYLENS 2 alternative</b><p>If hardware is not yet purchased, the newer K230 model officially supports self-trained model deployment and real-time video transmission; verify whether it better matches the project.</p></article>
+          <article class="feature"><b>Custom firmware research</b><p>The K210 is technically capable, but replacing official firmware requires board pin mapping, sensor support, recovery images and acceptance of support risk.</p></article>
+        </div>
+
+        <div class="callout warning">
+          <strong>Recommended next decision</strong>
+          If you must use SEN0305, decide first whether you will keep the official firmware.
+          Keeping it means your brightness model cannot use its image pixels. Replacing it makes the project possible in principle,
+          but turns HUSKYLENS into a reverse-engineering/custom-firmware project and still requires external PWM and Pluto-host hardware.
+        </div>
+      </section>
+
+      <section class="section" id="sources">
+        <div class="section-head">
+          <span class="icon" aria-hidden="true">14</span>
+          <div><h2>Verified sources</h2><p class="sub">Product and protocol documentation checked on 29 November 2026.</p></div>
+        </div>
+
+        <ol class="refs">
+          <li><a href="https://roboticx.ps/product/gravity-huskylens-an-easy-to-use-ai-machine-vision-sensor/" target="_blank" rel="noopener">RoboticX Gravity HUSKYLENS listing</a> — the exact product selected.</li>
+          <li><a href="https://wiki.dfrobot.com/sen0305/" target="_blank" rel="noopener">DFRobot HUSKYLENS SEN0305 documentation</a> — specifications, pinout, power and algorithms.</li>
+          <li><a href="https://wiki.dfrobot.com/sen0305/docs/22602" target="_blank" rel="noopener">DFRobot board overview</a> — USB and 4-pin connector roles.</li>
+          <li><a href="https://wiki.dfrobot.com/sen0305/docs/22610" target="_blank" rel="noopener">DFRobot general settings</a> — UART rates, screen and fill-light controls.</li>
+          <li><a href="https://github.com/HuskyLens/HUSKYLENSArduino/blob/master/HUSKYLENS%20Protocol.md" target="_blank" rel="noopener">Official HUSKYLENS protocol</a> — UART/I²C framing, result commands and photo-to-SD command.</li>
+          <li><a href="https://wiki.dfrobot.com/sen0305/docs/22759" target="_blank" rel="noopener">DFRobot SD-card knowledge save/load guide</a> — scope of built-in learned models.</li>
+          <li><a href="https://github.com/HuskyLens/HUSKYLENSUploader" target="_blank" rel="noopener">Official firmware uploader repository</a> — packaged firmware update mechanism.</li>
+          <li><a href="https://developer.analog.com/docs/system-level/tools/pluto/hacking/hardware.html" target="_blank" rel="noopener">ADALM-PLUTO hardware guide</a> — USB OTG and external-power roles.</li>
+          <li><a href="https://developer.analog.com/docs/system-level/tools/pluto/users/intro/" target="_blank" rel="noopener">ADALM-PLUTO USB interface guide</a> — libiio, USB network, serial and storage functions.</li>
+          <li><a href="https://wiki.analog.com/university/tools/pluto/devs/specs" target="_blank" rel="noopener">ADALM-PLUTO detailed specifications</a> — RF range, bandwidth and USB streaming.</li>
+        </ol>
+
+        <p class="sub">
+          This is a laboratory engineering plan, not a clinical or ingestible medical-device design.
+          Electrical safety, thermal limits, RF exposure, spectrum compliance, battery safety and biocompatibility require separate professional validation.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <footer>Self-contained HUSKYLENS SEN0305 engineering guide · No external scripts, fonts or images required</footer>
+
+  <script>
+    (function () {
+      document.getElementById("printReport").addEventListener("click", function () { window.print(); });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+      var sections = links.map(function (link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (link) {
+              link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+            });
+          });
+        }, { rootMargin: "-20% 0px -68% 0px", threshold: 0 });
+        sections.forEach(function (section) { observer.observe(section); });
+      }
+
+      var temperature = document.getElementById("temperature");
+      var tempValue = document.getElementById("tempValue");
+      var thermalState = document.getElementById("thermalState");
+      var thermalResolution = document.getElementById("thermalResolution");
+      var thermalFps = document.getElementById("thermalFps");
+      var thermalLed = document.getElementById("thermalLed");
+      var thermalTx = document.getElementById("thermalTx");
+
+      function updateThermal() {
+        var value = Number(temperature.value);
+        var state;
+        if (value < 50) state = ["Normal", "320×240", "5 fps", "80%", "Every frame", "var(--green)"];
+        else if (value < 65) state = ["Warm", "320×240", "3 fps", "60%", "Every frame", "var(--amber)"];
+        else if (value < 78) state = ["Hot", "160×120", "1 fps", "35%", "Selected frames", "var(--orange)"];
+        else state = ["Critical", "Stopped", "0 fps", "Off", "Fault only", "var(--red)"];
+        tempValue.textContent = value + " °C";
+        thermalState.textContent = state[0];
+        thermalState.style.color = state[5];
+        thermalResolution.textContent = state[1];
+        thermalFps.textContent = state[2];
+        thermalLed.textContent = state[3];
+        thermalTx.textContent = state[4];
+      }
+      temperature.addEventListener("input", updateThermal);
+      updateThermal();
+
+      var imageSize = document.getElementById("imageSize");
+      var frameRate = document.getElementById("frameRate");
+      var overhead = document.getElementById("overhead");
+      var bitrate = document.getElementById("bitrate");
+      var note = document.getElementById("bitrateNote");
+
+      function updateBitrate() {
+        var size = Math.max(0, Number(imageSize.value) || 0);
+        var fps = Math.max(0, Number(frameRate.value) || 0);
+        var extra = Math.max(0, Number(overhead.value) || 0);
+        var mbps = size * 8 * fps * (1 + extra / 100) / 1000;
+        bitrate.textContent = mbps.toFixed(2) + " Mbit/s";
+        if (mbps < .45) note.textContent = "Comfortable range for a carefully implemented 1 Mbit/s UART packet link.";
+        else if (mbps < .75) note.textContent = "Potentially compatible with 1 Mbit/s UART after careful implementation.";
+        else if (mbps < .95) note.textContent = "Very close to the UART limit; reduce frame size/rate and allow flow control.";
+        else note.textContent = "Above practical 1 Mbit/s UART payload. Reduce image size, FPS or overhead.";
+      }
+      [imageSize, frameRate, overhead].forEach(function (input) { input.addEventListener("input", updateBitrate); });
+      updateBitrate();
+    }());
+  </script>
+</body>
+</html>

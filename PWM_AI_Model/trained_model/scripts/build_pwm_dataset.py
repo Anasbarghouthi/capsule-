@@ -15,9 +15,12 @@ import json
 import math
 import random
 import shutil
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from project_data_paths import image_path
 
 import cv2
 import numpy as np
@@ -485,13 +488,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--source",
         type=Path,
-        default=project_root / "source_images",
+        default=image_path("PWM_AI_Model/trained_model/source_images"),
         help="Folder containing train/val/test image directories.",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=project_root / "dataset",
+        default=image_path("PWM_AI_Model/trained_model/dataset"),
         help="Destination dataset directory.",
     )
     parser.add_argument("--seed", type=int, default=SEED)

@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "C:\\Users\\TUF\\Desktop\\datasets",
+  "weights_dir": "C:\\Users\\TUF\\Desktop\\Ai model for capsule endoscopy for detection cancer\\weights",
+  "runs_dir": "C:\\Users\\TUF\\Desktop\\Ai model for capsule endoscopy for detection cancer\\runs",
+  "uuid": "ddaab157a1d48bc7e4f42a44421b24aa2a890a54ea432b1c2538b4da254bf22f",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

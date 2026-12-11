@@ -5,10 +5,13 @@ from __future__ import annotations
 import argparse
 import csv
 import shutil
+import sys
 from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import image_path
 
 
 def build(dataset_root: Path, output_root: Path, overwrite: bool) -> None:
@@ -91,8 +94,8 @@ It is only a software check against synthetic labels—not proof of safe capsule
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=PROJECT_ROOT / "dataset")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "manual_test")
+    parser.add_argument("--dataset", type=Path, default=image_path("PWM_AI_Model/trained_model/dataset"))
+    parser.add_argument("--output", type=Path, default=image_path("PWM_AI_Model/trained_model/manual_test"))
     parser.add_argument("--overwrite", action="store_true")
     arguments = parser.parse_args()
     build(arguments.dataset.resolve(), arguments.output.resolve(), arguments.overwrite)

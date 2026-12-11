@@ -16,6 +16,8 @@ import numpy as np
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import image_path
 BUILD_DIRECTORY = PROJECT_ROOT / "tests" / "build"
 LIBRARY_PATH = BUILD_DIRECTORY / ("mcu_pipeline.dll" if sys.platform == "win32" else "libmcu_pipeline.so")
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
@@ -133,7 +135,7 @@ def main() -> None:
         "images",
         nargs="*",
         type=Path,
-        default=[PROJECT_ROOT / "manual_test" / "images"],
+        default=[image_path("PWM_AI_Model/trained_model/manual_test/images")],
         help="Image files or directories; defaults to all 72 manual-test images",
     )
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "runtime" / "model_results.txt")

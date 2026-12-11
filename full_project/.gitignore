@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+desktop.ini
+
+# Large local datasets and generated reports
+datasets/*/images/
+datasets/*/labels/
+datasets/*/masks/
+datasets/*/quarantine/
+
+# Model checkpoints and generated runs
+*.pt
+/runs/
+
+# Local demonstration images
+demo_test_set/*.jpg

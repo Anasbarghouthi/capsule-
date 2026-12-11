@@ -10,6 +10,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import image_path
 
 from pwm_ai.features import FEATURE_NAMES, extract_features, read_image  # noqa: E402
 
@@ -55,7 +57,7 @@ def build_feature_table(dataset_root: Path, output: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=PROJECT_ROOT / "dataset")
+    parser.add_argument("--dataset", type=Path, default=image_path("PWM_AI_Model/trained_model/dataset"))
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "features" / "features.csv")
     return parser.parse_args()
 

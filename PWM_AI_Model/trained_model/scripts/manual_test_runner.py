@@ -11,6 +11,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+from project_data_paths import image_path
 
 from pwm_ai.inference import PwmPredictor  # noqa: E402
 
@@ -69,7 +71,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--case", type=int)
     group.add_argument("--all", action="store_true")
-    parser.add_argument("--test-root", type=Path, default=PROJECT_ROOT / "manual_test")
+    parser.add_argument("--test-root", type=Path, default=image_path("PWM_AI_Model/trained_model/manual_test"))
     parser.add_argument("--artifacts", type=Path, default=PROJECT_ROOT / "artifacts" / "tiny_mlp_v1")
     args = parser.parse_args()
     main(args.case, args.all, args.test_root.resolve(), args.artifacts.resolve())

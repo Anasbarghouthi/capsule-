@@ -1,0 +1,221 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.35cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+
+\definecolor{navy}{RGB}{25,61,89}
+\definecolor{pale}{RGB}{236,244,249}
+\definecolor{green}{RGB}{35,105,75}
+\definecolor{orange}{RGB}{180,90,20}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.3pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0pt,topsep=1pt}
+\captionsetup{font=footnotesize,labelfont=bf,skip=2pt}
+\setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+
+\title{\vspace{-1.3cm}\textbf{Comparative Analysis of AI-Based and Mathematical Brightness Estimation Techniques for Smart Capsule Endoscopy}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+
+\section{Introduction and System Definition}
+Correct illumination is essential in capsule endoscopy: insufficient light hides mucosal detail, whereas excessive light produces saturation, reflections and unnecessary LED energy. Both can reduce the usefulness of images supplied to a cancer-detection algorithm. Automatic feedback should therefore estimate brightness for every frame and update PWM-controlled LEDs while respecting the strict memory and battery limits of an ingestible device. Adaptive regional illumination has already been demonstrated for wireless capsule endoscopy (WCE) using image segmentation and PWM feedback \cite{shrestha2016}; low-complexity processing is also a central WCE design requirement \cite{turcza2013}.
+
+The comparison assumes a Kendryte K210, a $240\times240$ RGB image (8 bits/channel), battery power and real-time PWM control. The K210 contains a KPU accelerator for constrained convolutional networks; supported kernels include $1\times1$ and $3\times3$, with on-chip memory limits and compiler-dependent data layout \cite{k210}. Reported operation counts below are theoretical. Latency, power, accuracy and energy must be measured on the final board.
+
+\section{AI-Based Technique}
+\textbf{Data and training.} Endoscopy frames should cover insufficient, normal, excessive and non-uniform illumination, shadows, distance changes and specular reflections. Controlled LED-duty sweeps, image-quality criteria and expert review establish one of three ground-truth actions: \emph{increase}, \emph{maintain} or \emph{decrease}. Split by patient and source video (e.g., 70/15/15\%) to prevent adjacent-frame leakage. Train with class-weighted cross-entropy, Adam, augmentation limited to realistic exposure/geometry, early stopping and a held-out test set. Report confusion matrices and per-class sensitivity; do not assign an accuracy before testing.
+
+\textbf{Compact KPU-oriented CNN.} Resize $240\times240$ to $128\times128$, quantize to INT8, and use same-padded convolution, ReLU and stride 2. Batch normalization is folded into convolution before deployment. The last $4\times4\times3$ tensor is globally averaged and softmaxed on the CPU; this small unsupported tail and image resize are explicit overheads. Table~\ref{tab:cnn} counts weights plus biases and one multiply--accumulate (MAC) per convolution weight/output position.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Proposed three-class CNN; total: 21,163 parameters and 3,540,480 MAC/frame.}
+\label{tab:cnn}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccrr@{}}
+\toprule
+Layer & Input & Output & k/s & Parameters & MACs \\
+\midrule
+Conv+ReLU & $128^2\!\times3$ & $64^2\!\times8$ & $3/2$ & 224 & 884,736 \\
+Conv+ReLU & $64^2\!\times8$ & $32^2\!\times16$ & $3/2$ & 1,168 & 1,179,648 \\
+Conv+ReLU & $32^2\!\times16$ & $16^2\!\times24$ & $3/2$ & 3,480 & 884,736 \\
+Conv+ReLU & $16^2\!\times24$ & $8^2\!\times32$ & $3/2$ & 6,944 & 442,368 \\
+Conv+ReLU & $8^2\!\times32$ & $4^2\!\times32$ & $3/2$ & 9,248 & 147,456 \\
+$1\times1$ logits & $4^2\!\times32$ & $4^2\!\times3$ & $1/1$ & 99 & 1,536 \\
+Global average+softmax & $4^2\!\times3$ & 3 classes & --- & 0 & CPU tail \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+INT8 storage is approximately 21.0 KiB (8-bit weights, 32-bit biases), excluding quantization metadata; FP32 training parameters occupy about 82.7 KiB. Theoretical peak tensors are 49,152 B (input) and 32,768 B (first output), or about 80 KiB when double-buffered; the original RGB frame is 172,800 B. Actual KPU allocation can be larger because of alignment. INT8 calibration must use representative endoscopy frames, following integer-only quantization principles \cite{jacob2018}, then conversion to a K210 \texttt{kmodel}. Unsupported operators, resizing, packing and CPU--KPU transfers must be profiled.
+
+For class command $s_k\in\{-1,0,+1\}$ (decrease, maintain, increase), a stable global controller is
+\begin{equation}
+D_{k+1}=\operatorname{sat}_{[10,90]}\!\left(D_k+\operatorname{clip}(5s_k,-5,5)\right)\%,
+\label{eq:aipwm}
+\end{equation}
+so duty changes by at most 5 percentage points per frame. Hysteresis or several consistent predictions prevent oscillation.
+
+\section{Mathematical Technique}
+For each pixel, luminance is
+\begin{equation}
+Y=0.299R+0.587G+0.114B\approx(77R+150G+29B)\gg8,
+\end{equation}
+where the coefficients approximate human luminance sensitivity. Unsigned 32-bit intermediates prevent overflow. A $4\times4$ grid produces sixteen $60\times60$ regions, revealing local shadows and saturation that a global mean can hide.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.52]
+  \draw[very thick,navy] (0,0) rectangle (4,4);
+  \draw[step=1cm,gray] (0,0) grid (4,4);
+  \foreach \r in {0,...,3}{\foreach \c in {0,...,3}{
+    \pgfmathtruncatemacro{\n}{(3-\r)*4+\c+1}
+    \node[font=\scriptsize] at (\c+0.5,\r+0.5) {$R_{\n}$};}}
+\end{tikzpicture}
+\caption{$4\times4$ row-major regional indexing for a $240\times240$ frame.}
+\label{fig:grid}
+\end{figure}
+
+For region $i$ with $N_i$ samples,
+\begin{align}
+W_i&=\sum_{p\in i}Y_p, & B_i&=W_i/N_i,\\[-2pt]
+P_{d,i}&=\frac{100}{N_i}\sum_{p\in i}\mathbf{1}[Y_p\le50], &
+P_{b,i}&=\frac{100}{N_i}\sum_{p\in i}\mathbf{1}[Y_p\ge230].
+\end{align}
+Store $\min(Y_p)$, $\max(Y_p)$ and variation $V=\max_iB_i-\min_iB_i$. Thresholds 50 and 230 are illustrative and require calibration on real capsule images. A proportional controller is
+\begin{equation}
+e_k=B_{\rm target}-B_{\rm actual},\quad
+D_{k+1}=\operatorname{sat}_{[10,90]}\!\left(D_k+\operatorname{clip}(K_pe_k,-5,5)\right).
+\label{eq:mathpwm}
+\end{equation}
+Set the update to zero for $|e_k|<\delta$ (deadband); high $P_b$ can force a decrease even if the mean is moderate. Regional LED commands may use their corresponding $B_i$. Camera auto-exposure/gain must be fixed or jointly scheduled, otherwise two feedback loops can oscillate.
+
+\textbf{Cost and optimization.} Assume each sampled RGB pixel uses three integer multiplications, two luminance additions, one regional accumulation, one shift, and four comparisons (min, max, dark, bright). Conditional counter increments and loop/address operations are excluded. Sixteen averages, 32 percentages and 30 comparisons for regional extrema are frame-level overhead. Table~\ref{tab:ops} follows $n_s=\lceil240/s\rceil^2$ for two-dimensional sampling step $s$.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Calculated mathematical workload per frame under the stated assumptions.}
+\label{tab:ops}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+Step $s$ & Pixels $n_s$ & Multiplications & Additions & Shifts & Comparisons \\
+\midrule
+1 & 57,600 & 172,800 & 172,800 & 57,600 & 230,400 \\
+2 & 14,400 & 43,200 & 43,200 & 14,400 & 57,600 \\
+4 & 3,600 & 10,800 & 10,800 & 3,600 & 14,400 \\
+8 & 900 & 2,700 & 2,700 & 900 & 3,600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complexity is $O(HW/s^2)$ and the regional state is below 0.5 KiB. An additional 57,600-B grayscale frame is unnecessary: update statistics while RGB pixels stream. Direct camera Y output removes RGB conversion. Subsampling reduces work by $s^2$ but can miss small highlights or shadows.
+
+\section{Processing Flow and Comparison}
+\begin{figure}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=navy,rounded corners=2pt,fill=pale,minimum height=7mm,minimum width=19mm,align=center,font=\scriptsize},
+  arr/.style={-{Latex[length=2mm]},thick,navy},
+  node distance=4mm and 4mm]
+  \node[box] (a0) {RGB\\frame};
+  \node[box,right=of a0] (a1) {resize+\\INT8};
+  \node[box,right=of a1] (a2) {trained\\CNN/KPU};
+  \node[box,right=of a2] (a3) {3-class\\decision};
+  \node[box,right=of a3] (a4) {bounded\\PWM};
+  \node[box,right=of a4] (a5) {LED\\light};
+  \foreach \x/\y in {a0/a1,a1/a2,a2/a3,a3/a4,a4/a5}\draw[arr](\x)--(\y);
+  \node[left=1mm of a0,font=\scriptsize\bfseries,green] {AI};
+
+  \node[box,below=8mm of a0] (m0) {RGB\\frame};
+  \node[box,right=of m0] (m1) {integer\\luminance};
+  \node[box,right=of m1] (m2) {$4\times4$\\statistics};
+  \node[box,right=of m2] (m3) {threshold/\\error};
+  \node[box,right=of m3] (m4) {bounded\\PWM};
+  \node[box,right=of m4] (m5) {LED\\light};
+  \foreach \x/\y in {m0/m1,m1/m2,m2/m3,m3/m4,m4/m5}\draw[arr](\x)--(\y);
+  \node[left=1mm of m0,font=\scriptsize\bfseries,orange] {Math};
+  \draw[arr,dashed] (a5.north) -- ++(0,4mm) -| node[above,pos=0.25,font=\scriptsize]{next frame} (a0.north);
+  \draw[arr,dashed] (m5.south) -- ++(0,-4mm) -| node[below,pos=0.25,font=\scriptsize]{next frame} (m0.south);
+\end{tikzpicture}}
+\caption{Parallel closed-loop processing paths.}
+\label{fig:flow}
+\end{figure}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Quantitative and qualitative comparison. C: calculated; Q: qualitative; M: measure on hardware.}
+\label{tab:compare}
+\begin{tabularx}{\textwidth}{@{}p{3.05cm}YY@{}}
+\toprule
+Criterion & AI technique & Mathematical technique \\
+\midrule
+Work/frame [C] & 3.54 M KPU MACs + resize/CPU tail & Table~\ref{tab:ops}; 0.173 M integer multiplies at full sampling \\
+Complexity [C] & $O(\sum H_lW_lC_lK_l^2)$ & $O(HW/s^2)$ \\
+Parameters/storage [C] & 21,163; $\sim$21 KiB INT8 + metadata & No trained parameters; thresholds/gain only \\
+Working memory [C] & $\sim$80 KiB tensor double buffer + frame; alignment extra & $<0.5$ KiB state; no gray buffer required \\
+Time, power, energy [M] & KPU may make many MACs efficient; resize/transfers matter & CPU integer loop; fewer operations, but hardware cost differs \\
+HW/SW/cost [Q] & KPU, compiler, training and deployment toolchain & CPU/DMA, simple firmware; lower development cost \\
+Training/data [Q] & Patient-separated labelled dataset and INT8 calibration & No training; calibration set for thresholds/$K_p$ \\
+Accuracy/adaptability [M/Q] & Can learn tissue context, shadows and reflections; may generalize poorly & Deterministic exposure measure; confuses dark tissue with low illumination \\
+Reliability/verify [Q] & Prediction failures and unseen data are harder to bound & Transparent equations, saturation and stability are easy to test \\
+Non-uniform light [Q] & Learned spatial cues if represented in training & Explicit regional control; small defects may be lost with subsampling \\
+Battery suitability [M/Q] & Plausible only after KPU and total-system energy tests & Preferred baseline: minimal memory, no training, predictable control \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Accuracy, Power and Engineering Recommendation}
+Grayscale alone cannot distinguish naturally dark tissue from inadequate lighting, nor a pale tissue surface from over-illumination. Regional $P_d$, $P_b$ and $V$ improve localization but specular reflection can coexist with a dark background. A representative CNN may learn tissue, distance, shadow and reflection context, yet remains dependent on labels and can fail on unseen patients, preparations or camera optics. Both methods must therefore be tested on the same patient-separated frames, LED settings and K210 hardware using decision accuracy, under/overexposed-pixel percentage, brightness uniformity, response time, overshoot/stability and energy/frame.
+
+Computational count is not power: the KPU may execute MACs more efficiently than the CPU executes scalar code, while memory traffic and preprocessing can dominate DNN energy \cite{sze2017}. Measure rail current and processing latency for each method, including idle intervals:
+\begin{equation}
+E_{\rm frame}=P_{\rm average}T_{\rm processing}.
+\end{equation}
+Report CPU, KPU, memory and preprocessing energy separately from LED and radio energy. Illumination policy changes total energy because PWM directly changes LED power; battery-life claims require end-to-end measurements.
+
+\textbf{Recommendation.} Use the mathematical regional controller first: it has fewer calculated operations, negligible state, no dataset dependence, low implementation cost and deterministic safety limits. AI is justified only if matched experiments show clinically relevant failures caused by tissue context, shadows or reflections. A practical hybrid keeps mathematical control as the verified safety loop and uses an AI confidence/veto signal for ambiguous scenes. If a cancer CNN already runs, a jointly trained brightness head may reuse its intermediate features, but it still requires new labels, quantization, validation and scheduling; deploying a second full CNN is not automatically justified.
+
+\begingroup
+\small
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{6}
+\bibitem{shrestha2016} R. Shrestha, S. K. Mohammed, M. M. Hasan, X. Zhang, and K. A. Wahid, ``Automated adaptive brightness in wireless capsule endoscopy using image segmentation and sigmoid function,'' \emph{IEEE Trans. Biomed. Circuits Syst.}, vol. 10, no. 4, pp. 884--892, 2016. \href{https://doi.org/10.1109/TBCAS.2016.2546838}{doi:10.1109/TBCAS.2016.2546838}.
+
+\bibitem{turcza2013} P. Turcza and M. Duplaga, ``Hardware-efficient low-power image processing system for wireless capsule endoscopy,'' \emph{IEEE J. Biomed. Health Inform.}, vol. 17, no. 6, pp. 1046--1056, 2013. \href{https://doi.org/10.1109/JBHI.2013.2266101}{doi:10.1109/JBHI.2013.2266101}.
+
+\bibitem{k210} Canaan Inc., ``Kendryte K210 Datasheet,'' 2019. [Online]. Available: \url{https://dl.sipeed.com/fileList/MAIX/SDK/Document/kendryte_datasheet_20181011163248_en.pdf}.
+
+\bibitem{jacob2018} B. Jacob \emph{et al.}, ``Quantization and training of neural networks for efficient integer-arithmetic-only inference,'' in \emph{Proc. IEEE CVPR}, 2018, pp. 2704--2713. \href{https://doi.org/10.1109/CVPR.2018.00286}{doi:10.1109/CVPR.2018.00286}.
+
+\bibitem{sze2017} V. Sze, Y.-H. Chen, T.-J. Yang, and J. S. Emer, ``Efficient processing of deep neural networks: A tutorial and survey,'' \emph{Proc. IEEE}, vol. 105, no. 12, pp. 2295--2329, 2017. \href{https://doi.org/10.1109/JPROC.2017.2761740}{doi:10.1109/JPROC.2017.2761740}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

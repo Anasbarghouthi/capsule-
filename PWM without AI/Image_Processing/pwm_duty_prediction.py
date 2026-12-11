@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +11,9 @@ from PIL import Image, UnidentifiedImageError
 
 # Default settings. They can also be changed with command-line arguments.
 BASE_DIR = Path(__file__).resolve().parent
-RESULT_DIR = BASE_DIR / "result"
+sys.path.insert(0, str(BASE_DIR.parents[1]))
+from project_data_paths import image_path
+RESULT_DIR = image_path("PWM without AI/Image_Processing/result")
 FINAL_RESULT_PATH = BASE_DIR / "final result.txt"
 ROWS = 4
 COLUMNS = 4

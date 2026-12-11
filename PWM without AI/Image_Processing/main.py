@@ -1,6 +1,7 @@
 """Convert source images to grayscale and calculate regional brightness."""
 
 from pathlib import Path
+import sys
 from typing import Optional
 
 import numpy as np
@@ -9,8 +10,10 @@ from PIL import Image, UnidentifiedImageError
 
 # Configurable project settings.
 BASE_DIR = Path(__file__).resolve().parent
-SOURCE_DIR = BASE_DIR / "source"
-RESULT_DIR = BASE_DIR / "result"
+sys.path.insert(0, str(BASE_DIR.parents[1]))
+from project_data_paths import image_path
+SOURCE_DIR = image_path("PWM without AI/Image_Processing/source")
+RESULT_DIR = image_path("PWM without AI/Image_Processing/result")
 ROWS = 4
 COLUMNS = 4
 DARK_THRESHOLD = 50
