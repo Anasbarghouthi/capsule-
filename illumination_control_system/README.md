@@ -1,6 +1,6 @@
 # Illumination control system
 
-`illumnation_control_system.ino` is the complete Arduino sketch for the DFRobot DFR1154 and PCA9685 breakout. The ESP32 calculates the external white LED duty cycles from each camera frame and sends them to the PCA9685 over I²C. It runs on its own after power-up and uses the camera library and Wire included in the Espressif Arduino core.
+`illumination_control_system.ino` is the complete Arduino sketch for the DFRobot DFR1154 and PCA9685 breakout. The ESP32 calculates the external white LED duty cycles from each camera frame and sends them to the PCA9685 over I²C. It runs on its own after power-up and uses the camera library and Wire included in the Espressif Arduino core.
 
 ## Wiring
 
@@ -19,7 +19,7 @@ Board references: [DFR1154 pinout](https://wiki.dfrobot.com/dfr1154/#pinout), [R
 
 ## Upload and test
 
-Open `illumnation_control_system.ino` in Arduino IDE. Use **ESP32S3 Dev Module**, **Hardware CDC and JTAG**, **16MB Flash**, and **OPI PSRAM**. Upload using the camera's USB-C data cable.
+Open `illumination_control_system.ino` in Arduino IDE. Use **ESP32S3 Dev Module**, **Hardware CDC and JTAG**, **16MB Flash**, and **OPI PSRAM**. Upload using the camera's USB-C data cable.
 
 After the camera and PCA9685 initialize, the LEDs start at **10%** while the camera settles. The ESP32 then reads each region and updates its LED. No commands or laptop are needed after upload when both boards have power. To check readiness and the current duty cycles, you can optionally send `status` in Serial Monitor at **115200** with **New Line** selected. If the camera or PCA9685 cannot initialize, check the connections and reset the board. If the camera later stops returning valid frames, the LEDs turn off after three failed attempts and the ESP32 keeps checking for valid frames.
 

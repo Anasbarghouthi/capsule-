@@ -19,7 +19,7 @@ hardware experiments are research prototypes, not clinical tools.
 | Change the common data location | `data_paths.json`; the Python helper is `project_data_paths.py` |
 | Calculate LED brightness and PWM from an image | `PWM_AI_Model/01 Start PWM App.bat` |
 | Work on the earlier trained PWM model | `PWM_AI_Model/trained_model/` |
-| Run the ESP32 illumination controller | `illumnation_control_system/illumnation_control_system.ino` |
+| Run the ESP32 illumination controller | `illumination_control_system/illumination_control_system.ino` |
 | Capture an image from the camera | `ESP32-S3_camera_test/capture_images.py` |
 | Process images and predict PWM without AI | `PWM without AI/Image_Processing/` |
 | Find the 3D-printed track | `3D_printing/scaled_prototype_v4/` and `3D_printing/README.md` |
@@ -42,7 +42,7 @@ Graduait Project/
 │   │   ├── docs/                     Dataset sources and training results
 │   │   └── runs/                     Existing model weights and run metadata
 │   ├── PWM_AI_Model/                 Image-to-PWM app and earlier TinyML model
-│   ├── illumnation_control_system/   ESP32/PCA9685 illumination sketch
+│   ├── illumination_control_system/  ESP32/PCA9685 illumination sketch
 │   ├── ESP32-S3_camera_test/         Camera sketches and USB capture scripts
 │   ├── PWM without AI/               Grayscale and regional PWM calculations
 │   ├── 3D_printing/                  Colon-track designs, STL and Blender files
