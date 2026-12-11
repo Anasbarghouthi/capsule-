@@ -25,6 +25,8 @@ New YOLO training and evaluation runs default to
 weights and other run files together in those folders. The evaluation script
 looks for weights in both the new and previous run folders. Explicit command
 line paths and files selected in a file dialog continue to be honored.
+The `full_project/run_all.ps1` launcher also uses these Data folders. Uploaded
+web-app images are processed in memory and are not saved as temporary files.
 
 CapCut stores its own video paths inside project 1211. If the Data folder moves
 again, close CapCut, update `data_paths.json`, and run

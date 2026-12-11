@@ -20,7 +20,9 @@ hardware experiments are research prototypes, not clinical tools.
 | Calculate LED brightness and PWM from an image | `PWM_AI_Model/01 Start PWM App.bat` |
 | Work on the earlier trained PWM model | `PWM_AI_Model/trained_model/` |
 | Run the ESP32 illumination controller | `illumination_control_system/illumination_control_system.ino` |
-| Capture an image from the camera | `ESP32-S3_camera_test/capture_images.py` |
+| Capture an image from the camera | `ESP32-S3_camera_test/USB_image_transfer/` |
+| Test camera image transfer over BLE | `ESP32-S3_camera_test/BLE_image_transfer/README.md` |
+| Test infrared LEDs | `ESP32-S3_camera_test/IR_led_test/README.md` |
 | Process images and predict PWM without AI | `PWM without AI/Image_Processing/` |
 | Find the 3D-printed track | `3D_printing/scaled_prototype_v4/` and `3D_printing/README.md` |
 | Find the illumination test video | `Data/Videos/Tests/GI illumination and motion trials.mp4` |
@@ -45,7 +47,7 @@ Graduait Project/
 │   │   └── runs/                     Existing model weights and run metadata
 │   ├── PWM_AI_Model/                 Image-to-PWM app and earlier TinyML model
 │   ├── illumination_control_system/  ESP32/PCA9685 illumination sketch
-│   ├── ESP32-S3_camera_test/         Camera sketches and USB capture scripts
+│   ├── ESP32-S3_camera_test/         USB, BLE and infrared LED test folders
 │   ├── PWM without AI/               Grayscale and regional PWM calculations
 │   ├── 3D_printing/                  Colon-track designs, STL and Blender files
 │   ├── GI illumination experiment/   Video-generation code and trial timestamps
@@ -73,11 +75,17 @@ images. Labels, masks, and the manifest remain with the dataset. Patient and
 video independence has not been established.
 
 The PWM source images and generated dataset are under
-`Data/images/project_files/PWM_AI_Model/trained_model/`. Camera captures
-default to `Data/images/project_files/ESP32-S3_camera_test/images/`.
+`Data/images/project_files/PWM_AI_Model/trained_model/`. USB captures default
+to `Data/images/project_files/ESP32-S3_camera_test/images/`; BLE captures
+default to `Data/images/project_files/ESP32-S3_camera_test/BLE_image_transfer/images/`.
 Training and evaluation plots for new detector runs default to
 `Data/images/project_files/full_project/runs/`, together with their weights
-and other run files.
+and other run files. The all-in-one training launcher uses the same location.
+Web-app uploads are processed in memory. Paths explicitly chosen by the user
+can override these defaults.
+
+Each camera feature folder has its own firmware, files and Makefile. Open the
+folder and run `make` to see the available commands.
 
 The illumination test video has dark and bright regions, moving glare,
 exposure changes, and motion tests. Use
@@ -115,7 +123,7 @@ use the existing Windows virtual environment when available.
 python .\PWM_AI_Model\verify_pwm_controller.py
 
 # List camera serial ports
-python .\ESP32-S3_camera_test\capture_images.py --list-ports
+python .\ESP32-S3_camera_test\USB_image_transfer\capture_images.py --list-ports
 ```
 
 Training and evaluation commands, dependencies, hardware setup, and the

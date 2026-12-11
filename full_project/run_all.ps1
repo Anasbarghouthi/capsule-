@@ -11,6 +11,17 @@ if (-not (Test-Path -LiteralPath $Python)) {
     throw "Project Python was not found at $Python"
 }
 
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$Paths = Get-Content -Raw -LiteralPath (Join-Path $ProjectRoot "data_paths.json") | ConvertFrom-Json
+$DataRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($ProjectRoot, $Paths.data_root))
+$ImageRoot = Join-Path (Join-Path $DataRoot $Paths.images) "project_files"
+$TrainingRuns = Join-Path $ImageRoot "full_project\runs\training"
+$EvaluationRuns = Join-Path $ImageRoot "full_project\runs\yolo_eval"
+$RunDirectory = Join-Path $TrainingRuns $RunName
+if (Test-Path -LiteralPath $RunDirectory) {
+    throw "The training run already exists: $RunDirectory. Choose a different RunName."
+}
+
 function Invoke-ProjectPython {
     param([string[]]$CommandArguments)
     & $Python @CommandArguments
@@ -28,12 +39,12 @@ Invoke-ProjectPython @("scripts\test_preparation.py")
 Write-Host "3/5 Training run: $RunName"
 Invoke-ProjectPython @(
     "scripts\train_yolo_model.py",
-    "--project", "runs\training",
+    "--project", $TrainingRuns,
     "--name", $RunName,
     "--test-after"
 )
 
-$Weights = Join-Path $PSScriptRoot "runs\training\$RunName\weights\best.pt"
+$Weights = Join-Path $RunDirectory "weights\best.pt"
 if (-not (Test-Path -LiteralPath $Weights)) {
     throw "Training finished without the expected checkpoint: $Weights"
 }
@@ -42,16 +53,15 @@ Write-Host "4/5 Evaluating the selected checkpoint on the held-out test split...
 Invoke-ProjectPython @(
     "scripts\test_yolo_model.py",
     "--weights", $Weights,
-    "--data", "datasets\polyp_v3\data.yaml",
     "--device", "0",
-    "--project", "runs\yolo_eval",
+    "--project", $EvaluationRuns,
     "--name", ($RunName + "_test")
 )
 
 $ConfigPath = Join-Path $PSScriptRoot "configs\application_model.json"
 $Config = [ordered]@{
     version = $RunName
-    weights = "runs/training/$RunName/weights/best.pt"
+    weights_data = "full_project/runs/training/$RunName/weights/best.pt"
     status = "Selected after training and held-out test evaluation."
 }
 $Config | ConvertTo-Json | Set-Content -LiteralPath $ConfigPath -Encoding utf8

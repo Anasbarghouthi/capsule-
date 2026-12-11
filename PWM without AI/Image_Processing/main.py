@@ -140,8 +140,7 @@ def main() -> None:
     source_images = find_source_images()
 
     if not source_images:
-        print(f"No PNG, JPG, or JPEG images were found in: {SOURCE_DIR}")
-        return
+        raise SystemExit(f"No PNG, JPG, or JPEG images were found in: {SOURCE_DIR}")
 
     successful_count = 0
 
@@ -160,6 +159,9 @@ def main() -> None:
             print(f"  Saved grayscale image: {output_path.name}")
         except (ValueError, OSError) as error:
             print(f"Could not process {image_path.name}: {error}")
+
+    if successful_count == 0:
+        raise SystemExit("No source images could be processed; PWM prediction was not started.")
 
     print(f"\nSuccessfully processed images: {successful_count}")
 

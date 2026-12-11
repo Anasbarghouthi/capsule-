@@ -2,9 +2,12 @@
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from project_data_paths import image_path
 
 
 def inventory(folder):
@@ -13,13 +16,11 @@ def inventory(folder):
 
 
 def main():
-    source = (ROOT/'runs').resolve()
-    archive = (ROOT/'old model').resolve()
-    if source.parent != ROOT or archive.parent != ROOT:
-        raise SystemExit('Archive paths must be direct children of the project.')
+    source = image_path('old_data_trash/runs').resolve()
+    archive = image_path('old_data_trash/old model').resolve()
     if archive.exists() or not source.exists():
         raise SystemExit('Archive already exists or source runs are missing; nothing moved.')
-    archive.mkdir()
+    archive.mkdir(parents=True)
     before = inventory(source)
     shutil.copy2(ROOT/'model_web_app.py',archive/'model_web_app.py')
     shutil.copytree(ROOT/'web_interface',archive/'web_interface')

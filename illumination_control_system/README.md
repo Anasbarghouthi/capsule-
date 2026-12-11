@@ -34,7 +34,7 @@ The sketch uses the inverse-brightness rule from [pwm_duty_prediction.py](../PWM
 Close Serial Monitor and run the existing receiver from the workspace root:
 
 ```powershell
-python .\ESP32-S3_camera_test\capture_images.py --port COM5 --count 1
+python .\ESP32-S3_camera_test\USB_image_transfer\capture_images.py --port COM5 --count 1
 ```
 
-Use the port shown in Arduino IDE. The receiver saves the photo in `ESP32-S3_camera_test/images/`. The built-in infrared LEDs stay off with this sketch. The normal USB capture command works while the external LED settings are active.
+Use the port shown in Arduino IDE. The receiver saves the photo under the configured Data folder at `Data/images/project_files/ESP32-S3_camera_test/images/`. The built-in infrared LEDs stay off with this sketch. The normal USB capture command works while the external LED settings are active.

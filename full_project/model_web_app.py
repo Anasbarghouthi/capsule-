@@ -7,13 +7,14 @@ import json
 import mimetypes
 import os
 import sys
-import tempfile
+from io import BytesIO
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parent
@@ -27,8 +28,9 @@ def find_latest_best_pt(root: Path = ROOT) -> Path:
     """Use the pinned application model; retain discovery for archived snapshots."""
     config_path = root / "configs" / "application_model.json"
     if config_path.exists():
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        weights = (root / config["weights"]).resolve()
+        config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+        weights = (image_path(config["weights_data"]) if "weights_data" in config
+                   else (root / config["weights"]).resolve())
         if not weights.is_file():
             raise FileNotFoundError(f"Configured model does not exist: {weights}")
         return weights
@@ -123,30 +125,20 @@ class ModelRequestHandler(SimpleHTTPRequestHandler):
             return
 
         image_bytes = self.rfile.read(length)
-        suffix = content_type_suffix(self.headers.get("Content-Type", ""))
-
-        temp_path = None
         try:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
-                temp_file.write(image_bytes)
-                temp_path = Path(temp_file.name)
-
-            predict_args: dict[str, Any] = {
-                "source": str(temp_path),
-                "imgsz": self.imgsz,
-                "conf": self.conf,
-                "verbose": False,
-            }
-            if self.device:
-                predict_args["device"] = self.device
-
-            results = self.model.predict(**predict_args)
+            with Image.open(BytesIO(image_bytes)) as image:
+                predict_args: dict[str, Any] = {
+                    "source": image.convert("RGB"),
+                    "imgsz": self.imgsz,
+                    "conf": self.conf,
+                    "verbose": False,
+                }
+                if self.device:
+                    predict_args["device"] = self.device
+                results = self.model.predict(**predict_args)
             response_json(self, format_prediction(results[0], self.model.names))
         except Exception as exc:  # noqa: BLE001 - return the error to the local UI.
             response_json(self, {"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
-        finally:
-            if temp_path and temp_path.exists():
-                temp_path.unlink(missing_ok=True)
 
 
 def format_prediction(result: Any, names: dict[int, str] | list[str]) -> dict[str, Any]:

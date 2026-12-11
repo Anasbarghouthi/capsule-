@@ -6,8 +6,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 
-BASE_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(BASE_DIR.parents[1]))
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
 from project_data_paths import image_path
 INPUT_IMAGE = image_path("PWM without AI/Image_Processing/result/5.png")
 OUTPUT_IMAGE = image_path("PWM without AI/Image_Processing/region_indexing_example.png")

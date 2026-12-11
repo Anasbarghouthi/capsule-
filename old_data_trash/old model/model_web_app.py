@@ -6,13 +6,14 @@ import argparse
 import json
 import mimetypes
 import sys
-import tempfile
+from io import BytesIO
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parent
@@ -114,30 +115,20 @@ class ModelRequestHandler(SimpleHTTPRequestHandler):
             return
 
         image_bytes = self.rfile.read(length)
-        suffix = content_type_suffix(self.headers.get("Content-Type", ""))
-
-        temp_path = None
         try:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
-                temp_file.write(image_bytes)
-                temp_path = Path(temp_file.name)
-
-            predict_args: dict[str, Any] = {
-                "source": str(temp_path),
-                "imgsz": self.imgsz,
-                "conf": self.conf,
-                "verbose": False,
-            }
-            if self.device:
-                predict_args["device"] = self.device
-
-            results = self.model.predict(**predict_args)
+            with Image.open(BytesIO(image_bytes)) as image:
+                predict_args: dict[str, Any] = {
+                    "source": image.convert("RGB"),
+                    "imgsz": self.imgsz,
+                    "conf": self.conf,
+                    "verbose": False,
+                }
+                if self.device:
+                    predict_args["device"] = self.device
+                results = self.model.predict(**predict_args)
             response_json(self, format_prediction(results[0], self.model.names))
         except Exception as exc:  # noqa: BLE001 - return the error to the local UI.
             response_json(self, {"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
-        finally:
-            if temp_path and temp_path.exists():
-                temp_path.unlink(missing_ok=True)
 
 
 def format_prediction(result: Any, names: dict[int, str] | list[str]) -> dict[str, Any]:

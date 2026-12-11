@@ -8,7 +8,8 @@ DFRobot DFR1154 — send color photos to a Windows laptop
 
 2. Upload the Arduino sketch
    In Arduino IDE, install "esp32 by Espressif Systems" 3.3.5 or newer
-   in Boards Manager. Open camera_usb_capture/camera_usb_capture.ino.
+   in Boards Manager. Open
+   USB_image_transfer/firmware/camera_usb_capture/camera_usb_capture.ino.
 
    In Tools, select these settings:
      Board               ESP32S3 Dev Module
@@ -29,15 +30,16 @@ DFRobot DFR1154 — send color photos to a Windows laptop
    and Serial Plotter before using Python so the COM port is available.
 
 3. Save the photos
-   Open PowerShell in the ESP32-S3_camera_test folder, then run:
+   Open PowerShell in ESP32-S3_camera_test/USB_image_transfer, then run:
 
      python -m pip install -r requirements.txt
      python .\capture_images.py --list-ports
      python .\capture_images.py --port COM5 --count 3
 
    Replace COM5 with your camera's port. Remove --count 3 for one photo.
-   The script saves timestamped color JPEGs in the images folder next
-   to capture_images.py. Start with one photo and open it to check it.
+   The script saves timestamped color JPEGs under the configured Data folder:
+   Data/images/project_files/ESP32-S3_camera_test/images/
+   Start with one photo and open it to check it.
    The camera sends native JPEG if the sensor supports it. Otherwise
    it sends RGB565 color pixels and the laptop encodes them as JPEG.
    The laptop requests each 1 KB block once it has read the previous one.
@@ -49,7 +51,7 @@ DFRobot DFR1154 — send color photos to a Windows laptop
 
    Use capture_images.py for a normal photo.
    In automatic mode the LEDs turn on for capture and go off during transfer.
-   Night-vision files use the capture_ir_ prefix in images/.
+   Night-vision files use the capture_ir_ prefix in the configured images folder.
 
    To switch off night vision without taking a photo:
 

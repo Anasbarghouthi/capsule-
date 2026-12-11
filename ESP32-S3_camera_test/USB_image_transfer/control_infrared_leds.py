@@ -3,7 +3,10 @@
 import argparse
 from time import monotonic
 
-from capture_images import open_camera_port
+if __package__:
+    from .capture_images import open_camera_port
+else:
+    from capture_images import open_camera_port
 
 
 def set_infrared_leds(port, enabled):

@@ -1,4 +1,4 @@
-"""Request color JPEGs from a DFR1154 over USB and save them in images/."""
+"""Request color JPEGs from a DFR1154 and save them in the configured Data folder."""
 
 import argparse
 from array import array
@@ -10,7 +10,7 @@ import time
 import sys
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from project_data_paths import image_path
 IMAGE_DIR = image_path("ESP32-S3_camera_test/images")
 BAUD_RATE = 115200  # USB CDC port setting, not the native USB wire speed.
@@ -158,7 +158,7 @@ def main(*, default_night_vision=False):
     except (OSError, RuntimeError) as error:
         parser.exit(1, f"Capture failed: {error}\n")
     except KeyboardInterrupt:
-        parser.exit(130, "Capture stopped. Completed images are in images/.\n")
+        parser.exit(130, f"Capture stopped. Completed images are in {IMAGE_DIR}.\n")
     return 0
 
 

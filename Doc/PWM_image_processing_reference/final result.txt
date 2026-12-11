@@ -1,0 +1,131 @@
+===============
+image number : 1
+LED1 duty should be : 74.73%
+LED2 duty should be : 72.90%
+LED3 duty should be : 73.27%
+LED4 duty should be : 76.84%
+LED5 duty should be : 74.36%
+LED6 duty should be : 63.77%
+LED7 duty should be : 69.69%
+LED8 duty should be : 77.92%
+===============
+image number : 2
+LED1 duty should be : 24.86%
+LED2 duty should be : 35.78%
+LED3 duty should be : 43.16%
+LED4 duty should be : 36.12%
+LED5 duty should be : 23.02%
+LED6 duty should be : 31.62%
+LED7 duty should be : 33.13%
+LED8 duty should be : 36.43%
+===============
+image number : 3
+LED1 duty should be : 74.95%
+LED2 duty should be : 72.52%
+LED3 duty should be : 73.88%
+LED4 duty should be : 67.52%
+LED5 duty should be : 76.97%
+LED6 duty should be : 71.58%
+LED7 duty should be : 70.66%
+LED8 duty should be : 70.41%
+===============
+image number : 4
+LED1 duty should be : 31.42%
+LED2 duty should be : 41.35%
+LED3 duty should be : 47.82%
+LED4 duty should be : 35.93%
+LED5 duty should be : 47.99%
+LED6 duty should be : 41.52%
+LED7 duty should be : 55.11%
+LED8 duty should be : 49.02%
+===============
+image number : 5
+LED1 duty should be : 65.18%
+LED2 duty should be : 54.03%
+LED3 duty should be : 51.38%
+LED4 duty should be : 66.13%
+LED5 duty should be : 40.33%
+LED6 duty should be : 21.71%
+LED7 duty should be : 38.58%
+LED8 duty should be : 60.11%
+===============
+image number : 6
+LED1 duty should be : 74.52%
+LED2 duty should be : 55.72%
+LED3 duty should be : 49.51%
+LED4 duty should be : 66.08%
+LED5 duty should be : 76.04%
+LED6 duty should be : 53.59%
+LED7 duty should be : 45.01%
+LED8 duty should be : 66.09%
+===============
+image number : 7
+LED1 duty should be : 60.43%
+LED2 duty should be : 54.71%
+LED3 duty should be : 40.36%
+LED4 duty should be : 35.04%
+LED5 duty should be : 47.21%
+LED6 duty should be : 54.54%
+LED7 duty should be : 55.45%
+LED8 duty should be : 57.87%
+===============
+image number : 8
+LED1 duty should be : 39.37%
+LED2 duty should be : 31.40%
+LED3 duty should be : 59.58%
+LED4 duty should be : 73.21%
+LED5 duty should be : 51.16%
+LED6 duty should be : 51.13%
+LED7 duty should be : 61.02%
+LED8 duty should be : 71.00%
+===============
+image number : 9
+LED1 duty should be : 76.11%
+LED2 duty should be : 73.84%
+LED3 duty should be : 50.77%
+LED4 duty should be : 45.08%
+LED5 duty should be : 75.62%
+LED6 duty should be : 57.33%
+LED7 duty should be : 34.71%
+LED8 duty should be : 57.49%
+===============
+image number : 10
+LED1 duty should be : 48.15%
+LED2 duty should be : 38.53%
+LED3 duty should be : 35.87%
+LED4 duty should be : 47.87%
+LED5 duty should be : 77.42%
+LED6 duty should be : 76.72%
+LED7 duty should be : 53.63%
+LED8 duty should be : 55.66%
+===============
+image number : 11
+LED1 duty should be : 68.46%
+LED2 duty should be : 68.05%
+LED3 duty should be : 65.95%
+LED4 duty should be : 70.08%
+LED5 duty should be : 42.26%
+LED6 duty should be : 40.57%
+LED7 duty should be : 37.57%
+LED8 duty should be : 48.18%
+===============
+image number : 12
+LED1 duty should be : 54.70%
+LED2 duty should be : 59.70%
+LED3 duty should be : 71.83%
+LED4 duty should be : 73.59%
+LED5 duty should be : 43.05%
+LED6 duty should be : 36.72%
+LED7 duty should be : 59.93%
+LED8 duty should be : 68.84%
+===============
+image number : 13
+LED1 duty should be : 54.49%
+LED2 duty should be : 37.65%
+LED3 duty should be : 34.70%
+LED4 duty should be : 45.92%
+LED5 duty should be : 61.22%
+LED6 duty should be : 50.02%
+LED7 duty should be : 36.21%
+LED8 duty should be : 38.39%
+===============
